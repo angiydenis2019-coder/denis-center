@@ -21,12 +21,15 @@ export async function vistaAgenda(app) {
   const desde = modo === 'dia' ? base : modo === 'semana' ? inicioSemana(base) : inicioMes(base);
   const dias = modo === 'dia' ? 1 : 7;
   const hasta = modo === 'mes' ? sumarMeses(desde, 1) : sumarDias(desde, dias);
+  // Rango que se consulta: en modo Día, la semana completa (para la tira de días)
+  const qDesde = modo === 'dia' ? inicioSemana(base) : desde;
+  const qHasta = modo === 'dia' ? sumarDias(qDesde, 7) : hasta;
 
   const [turnos, hechos] = await Promise.all([
     sb.from('trabajos_resumen').select('id, estado, fecha_turno, falla_reportada, cliente_nombre, cliente_apellido, equipo_tipo, equipo_marca, equipo_modelo')
-      .eq('estado', 'agendado').gte('fecha_turno', desde.toISOString()).lt('fecha_turno', hasta.toISOString()),
+      .eq('estado', 'agendado').gte('fecha_turno', qDesde.toISOString()).lt('fecha_turno', qHasta.toISOString()),
     sb.from('trabajos_resumen').select('id, estado, fecha_realizado, trabajo_realizado, cliente_nombre, cliente_apellido, equipo_tipo, equipo_marca, equipo_modelo, total, saldo')
-      .eq('estado', 'realizado').gte('fecha_realizado', desde.toISOString()).lt('fecha_realizado', hasta.toISOString()),
+      .eq('estado', 'realizado').gte('fecha_realizado', qDesde.toISOString()).lt('fecha_realizado', qHasta.toISOString()),
   ]);
   for (const r of [turnos, hechos]) if (r.error) throw r.error;
 
@@ -59,19 +62,20 @@ export async function vistaAgenda(app) {
   }
 
   app.innerHTML = `
-    <div class="fila"><h1>Agenda</h1>
+    <div class="hero chica"><div class="hero-cab"><h1>Agenda</h1>
       <div class="segmentado">
         <button data-modo="dia" class="${modo === 'dia' ? 'activo' : ''}">Día</button>
         <button data-modo="semana" class="${modo === 'semana' ? 'activo' : ''}">Semana</button>
         <button data-modo="mes" class="${modo === 'mes' ? 'activo' : ''}">Mes</button>
       </div>
-    </div>
+    </div></div>
     <div class="fila agenda-nav">
       <button class="btn secundario" data-mover="-1" aria-label="Anterior">‹</button>
       <div class="agenda-titulo">${esc(titulo)}</div>
       <button class="btn secundario" data-mover="1" aria-label="Siguiente">›</button>
     </div>
     ${(modo === 'dia' ? mismoDia(base, hoy()) : modo === 'semana' ? mismoDia(inicioSemana(base), inicioSemana(hoy())) : mismoDia(inicioMes(base), inicioMes(hoy()))) ? '' : '<div class="botones" style="justify-content:center;margin-top:0"><button class="btn-texto-azul" data-hoy>Volver a hoy</button></div>'}
+    ${modo === 'dia' ? tiraSemana(base, items) : ''}
     ${bloques.join('')}
   `;
 
@@ -94,6 +98,19 @@ export async function vistaAgenda(app) {
     sessionStorage.setItem('dc_fecha_turno', d.toISOString());
     location.hash = '#/trabajo-nuevo';
   }));
+}
+
+// Tira con los 7 días de la semana; los puntitos son los turnos de cada día
+function tiraSemana(dia, items) {
+  const lunes = inicioSemana(dia);
+  const letras = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
+  return `<div class="tira-semana">${letras.map((l, i) => {
+    const d = sumarDias(lunes, i);
+    const n = items.filter((t) => t.estado === 'agendado' && mismoDia(new Date(t.cuando), d)).length;
+    return `<button class="dia-tira${mismoDia(d, dia) ? ' sel' : ''}${mismoDia(d, hoy()) ? ' hoy' : ''}" data-ir="${d.toISOString()}" aria-label="${esc(fmtDia.format(d))}: ${n} turno(s)">
+      <span class="dn">${l}</span><span class="num">${d.getDate()}</span>
+      <span class="puntos">${'<i></i>'.repeat(Math.min(n, 3))}</span></button>`;
+  }).join('')}</div>`;
 }
 
 function itemAgenda(t) {

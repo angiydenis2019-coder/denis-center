@@ -31,12 +31,15 @@
   color-scheme: light;
 }
 [data-tema="azul"] {
-  --fondo: #eef3f9;
+  --fondo: #f2f6fb;
   --superficie-2: #eaf0f8;
-  --barra-fondo: #0b3d7a;
+  --azul: #0b2e5c;
+  --azul-claro: #e4effd;
+  --acento: #1f7be6;
+  --barra-fondo: #0b2e5c;
   --barra-texto: #ffffff;
-  --barra-borde: #0b3d7a;
-  --primario: #1f6fd1;
+  --barra-borde: #0b2e5c;
+  --primario: #1f7be6;
   --sombra: 0 2px 4px rgba(11,61,122,.06), 0 8px 22px rgba(11,61,122,.08);
 }
 [data-tema="oscura"] {
@@ -136,7 +139,7 @@ a.tarjeta:active { background: var(--azul-claro); }
 /* Azul profundo: cabecera azul que continúa debajo de la barra */
 .hero { margin-bottom: 14px; }
 .hero h1 { margin: 2px 0 12px; }
-[data-tema="azul"] .hero { background: #0b3d7a; color: #fff; margin: -16px -16px 0; padding: 6px 16px 64px; border-radius: 0 0 28px 28px; }
+[data-tema="azul"] .hero { background: #0b2e5c; color: #fff; margin: -16px -16px 0; padding: 6px 16px 64px; border-radius: 0 0 28px 28px; }
 [data-tema="azul"] .hero h1 { color: #fff; }
 [data-tema="azul"] .hero .fecha-hoy { color: #b9d3f2; }
 [data-tema="azul"] .hero input { background-color: rgba(255,255,255,.13); border-color: transparent; color: #fff; }
@@ -483,3 +486,127 @@ a.tarjeta.agenda-item { display: flex; }
 .chips-garantia { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
 .chips-garantia .chip { border: 1px solid var(--borde); background: var(--superficie); color: inherit; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
 .chips-garantia .chip.activo { background: var(--azul); border-color: var(--azul); color: #fff; font-weight: 600; }
+
+/* =====================================================================
+   Interfaz 2 — letra más grande, aspecto de app, movimientos suaves
+   ===================================================================== */
+body { font-size: 17px; line-height: 1.45; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.15rem; margin: 22px 0 10px; }
+.tarjeta { border-radius: 20px; padding: 16px; }
+.tarjeta .sub { font-size: .92rem; }
+.btn { min-height: 52px; border-radius: 16px; font-size: 1.02rem; }
+input, textarea, select { min-height: 50px; border-radius: 14px; font-size: 1.02rem; }
+.etiqueta { font-size: .8rem; padding: 4px 11px; font-weight: 700; }
+.numero { font-size: 1.9rem; }
+
+/* Al tocar, el elemento se "hunde" un poquito */
+a.tarjeta, .btn, .accion-rapida, .accion-redonda, .nav a, .dia-tira { transition: transform .12s ease, background-color .15s ease; }
+a.tarjeta:active, .btn:active, .accion-rapida:active, .accion-redonda:active, .dia-tira:active { transform: scale(.97); }
+/* Cada pantalla aparece con un deslizamiento suave */
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+#app > * { animation: entrar .22s ease both; }
+@media (prefers-reduced-motion: reduce) { #app > * { animation: none; } a.tarjeta:active, .btn:active { transform: none; } }
+
+/* Barra de abajo: la pestaña activa con "píldora" */
+.nav { padding-top: 8px; }
+.nav a { font-size: .76rem; font-weight: 600; gap: 4px; }
+.nav a svg { padding: 4px 18px; box-sizing: content-box; border-radius: 99px; transition: background-color .2s ease; }
+.nav a.activo svg { background: var(--azul-claro); }
+[data-tema="oscura"] .nav a.activo svg { background: #1b2a3d; }
+
+/* Encabezado azul grande (Inicio, Clientes) */
+[data-tema="azul"] .hero { padding: 8px 18px 70px; border-radius: 0 0 30px 30px; }
+[data-tema="azul"] .hero h1 { font-size: 1.85rem; margin-bottom: 10px; }
+[data-tema="azul"] .hero .clima { background: rgba(255,255,255,.14); border: 0; box-shadow: none; color: #fff; }
+[data-tema="azul"] .hero .clima-datos span { color: #c9dcf3; }
+[data-tema="azul"] .hero .buscador { margin-top: 10px; background-color: #fff !important; color: var(--texto) !important; }
+[data-tema="azul"] .hero .buscador::placeholder { color: var(--gris) !important; }
+.hero-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.hero-cab h1 { margin: 0 !important; }
+.hero-cab .sub { font-size: .95rem; }
+[data-tema="azul"] .hero-cab .sub { color: #c9dcf3; }
+[data-tema="azul"] .hero.chica { padding-bottom: 22px; }
+
+/* Tarjetas de resumen que "flotan" sobre el encabezado */
+.resumen.dos { grid-template-columns: 1fr 1fr; }
+[data-tema="azul"] .resumen.flota { position: relative; margin-top: -54px; }
+.resumen .tarjeta { box-shadow: 0 8px 22px rgba(16,35,63,.09); }
+.resumen .detalle { font-size: .9rem; color: var(--acento); font-weight: 600; margin-top: 2px; }
+
+/* Acciones rápidas (íconos grandes) */
+.acciones-rapidas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 18px 0 6px; }
+.accion-rapida { display: flex; flex-direction: column; align-items: center; gap: 7px; text-decoration: none; color: var(--texto);
+  font-size: .8rem; font-weight: 600; text-align: center; background: none; border: 0; font-family: inherit; cursor: pointer; padding: 0; }
+.accion-rapida .ico { width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  background: var(--azul-claro); color: var(--acento); }
+.accion-rapida.principal .ico { background: var(--acento); color: #fff; }
+.accion-rapida.verde .ico { background: var(--verde-fondo); color: var(--verde); }
+
+/* Listas agrupadas en una sola tarjeta */
+.grupo { background: var(--superficie); border-radius: 20px; box-shadow: var(--sombra); overflow: hidden; margin-bottom: 10px; }
+[data-tema="clara"] .grupo, [data-tema="azul"] .grupo { box-shadow: 0 6px 18px rgba(16,35,63,.06); }
+[data-tema="oscura"] .grupo { border: 1px solid var(--borde); }
+.grupo > a.tarjeta, .grupo > .tarjeta { margin: 0; border-radius: 0; box-shadow: none; border: 0; border-bottom: 1px solid var(--borde); }
+.grupo > a.tarjeta:last-child { border-bottom: 0; }
+a.tarjeta.fila-turno, .fila-turno { display: flex; align-items: center; gap: 12px; }
+.fila-turno .hora { width: 58px; text-align: center; flex: none; font-weight: 700; font-size: 1.05rem; color: var(--azul); line-height: 1.15; }
+.fila-turno .hora small { display: block; font-size: .72rem; font-weight: 600; color: var(--gris); }
+.fila-turno .cuerpo { flex: 1; min-width: 0; }
+.ver-todo { font-size: .95rem; font-weight: 600; color: var(--acento); text-decoration: none; }
+
+/* Clientes con iniciales de colores */
+.con-avatar { display: flex !important; align-items: center; gap: 14px; }
+.con-avatar .cuerpo { flex: 1; min-width: 0; }
+.avatar { width: 48px; height: 48px; border-radius: 99px; flex: none; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.02rem; }
+.avatar.c0 { background: #dce9fb; color: #0b2e5c; } .avatar.c1 { background: #fff2dc; color: #8a5300; }
+.avatar.c2 { background: #e3f4ea; color: #1e7a45; } .avatar.c3 { background: #f0e6fb; color: #5b2a9a; }
+.avatar.c4 { background: #fde8e8; color: #a32020; }
+.flecha { color: var(--gris); opacity: .6; flex: none; }
+
+/* Detalle de trabajo: resumen de cobro y botones redondos */
+.cobro-resumen { background: var(--azul); color: #fff; border-radius: 22px; padding: 16px 18px; margin: 4px 0 14px; }
+[data-tema="oscura"] .cobro-resumen { background: #16263b; }
+.cobro-resumen .fila { color: inherit; }
+.cobro-resumen .total { font-size: 1.5rem; font-weight: 800; }
+.barra-pago { height: 10px; background: rgba(255,255,255,.22); border-radius: 99px; overflow: hidden; margin: 10px 0 8px; }
+.barra-pago span { display: block; height: 100%; background: #6fd39a; border-radius: 99px; }
+.cobro-resumen .chico { font-size: .95rem; opacity: .92; }
+.acciones-redondas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0 14px; }
+.accion-redonda { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--texto);
+  font-size: .78rem; font-weight: 600; text-align: center; background: none; border: 0; font-family: inherit; cursor: pointer; padding: 0; }
+.accion-redonda .ico { width: 56px; height: 56px; border-radius: 99px; display: flex; align-items: center; justify-content: center;
+  background: var(--azul-claro); color: var(--acento); }
+.accion-redonda.wa .ico { background: #25d366; color: #fff; }
+
+/* Agenda: tira de la semana */
+.tira-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 6px 0 14px; }
+.dia-tira { border: 0; border-radius: 16px; padding: 8px 0 9px; background: var(--superficie); color: var(--texto); font-family: inherit;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; box-shadow: 0 4px 12px rgba(16,35,63,.06); }
+.dia-tira .dn { font-size: .68rem; font-weight: 700; opacity: .75; }
+.dia-tira .num { font-size: 1.2rem; font-weight: 700; }
+.dia-tira .puntos { display: flex; gap: 3px; height: 5px; }
+.dia-tira .puntos i { width: 5px; height: 5px; border-radius: 99px; background: var(--acento); }
+.dia-tira.hoy .num { color: var(--naranja); }
+.dia-tira.sel { background: var(--acento); color: #fff; }
+.dia-tira.sel .num { color: #fff; }
+.dia-tira.sel .puntos i { background: #fff; }
+.fab { width: 64px; height: 64px; border-radius: 20px; }
+
+/* Chips para filtrar */
+.chips-filtro { display: flex; gap: 8px; overflow-x: auto; margin: 14px 0 12px; padding-bottom: 2px; scrollbar-width: none; }
+.chip-filtro { flex: none; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); border-radius: 99px;
+  padding: 9px 16px; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.chip-filtro.activo { background: var(--azul); border-color: var(--azul); color: #fff; }
+[data-tema="oscura"] .chip-filtro.activo { background: var(--acento); border-color: var(--acento); color: #0c1420; }
+[data-tema="azul"] .hero.chica + .chips-filtro { margin-top: 14px; }
+.grupo > a.con-avatar { padding: 13px 16px; }
+.btn.verde { background: #1e7a45; color: #fff; }
+[data-tema="oscura"] .btn.verde { background: #2ea36a; }
+.acciones-redondas:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.acciones-redondas:has(> :nth-child(5)) .ico { width: 52px; height: 52px; }
+[data-tema="azul"] .hero .segmentado { background: rgba(255,255,255,.14); border-color: transparent; }
+[data-tema="azul"] .hero .segmentado button { color: #dbe8f8; }
+[data-tema="azul"] .hero .segmentado button.activo { background: #fff; color: var(--azul); }
+[data-tema="azul"] .hero.chica + .agenda-nav, [data-tema="azul"] .hero.chica + .botones { margin-top: 14px; }

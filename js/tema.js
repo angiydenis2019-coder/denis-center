@@ -1,12 +1,12 @@
 // Estilos visuales de la app (se guardan en este celular)
 export const TEMAS = [
+  { id: 'azul', nombre: 'Azul DC', color: '#0b2e5c' },
   { id: 'clara', nombre: 'Clara', color: '#ffffff' },
-  { id: 'azul', nombre: 'Azul profundo', color: '#0b3d7a' },
   { id: 'oscura', nombre: 'Oscura', color: '#0c1420' },
 ];
 
 export function temaActual() {
-  try { return localStorage.getItem('dc_tema') || 'clara'; } catch { return 'clara'; }
+  try { return localStorage.getItem('dc_tema') || 'azul'; } catch { return 'azul'; }
 }
 
 export function aplicarTema(id) {

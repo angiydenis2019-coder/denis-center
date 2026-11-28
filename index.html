@@ -8,10 +8,13 @@
   <script>
     // Aplica el estilo elegido antes de dibujar (evita el parpadeo)
     (function () {
-      var t = 'clara';
-      try { t = localStorage.getItem('dc_tema') || 'clara'; } catch (e) {}
+      var t = 'azul';
+      try {
+        if (!localStorage.getItem('dc_ui2')) { if (localStorage.getItem('dc_tema') !== 'oscura') localStorage.setItem('dc_tema', 'azul'); localStorage.setItem('dc_ui2', '1'); }
+        t = localStorage.getItem('dc_tema') || 'azul';
+      } catch (e) {}
       document.documentElement.dataset.tema = t;
-      var c = { clara: '#ffffff', azul: '#0b3d7a', oscura: '#0c1420' }[t] || '#ffffff';
+      var c = { clara: '#ffffff', azul: '#0b2e5c', oscura: '#0c1420' }[t] || '#0b2e5c';
       document.querySelector('meta[name=theme-color]').setAttribute('content', c);
     })();
   </script>

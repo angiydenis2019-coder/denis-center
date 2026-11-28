@@ -2,7 +2,7 @@ import { botonEliminar, activarEliminar } from './papelera.js';
 import { ic } from '../iconos.js';
 import { sb, usuarioActual } from '../supabase.js';
 import { montarFotos } from '../fotos.js';
-import { botonesRapidos, activarRapidos } from '../rapidos.js';
+import { botonesRapidos, activarRapidos, linkMaps } from '../rapidos.js';
 import { cargarPrecios, datalistRepuestos, precioDe } from './precios.js';
 import { negocio, tieneAlias, mensajeAlias, activarCopiarAlias, datosTransferencia } from '../negocio.js';
 import {
@@ -44,6 +44,23 @@ export async function vistaTrabajoDetalle(app, id) {
     <h1>${encabezado}</h1>
     <div class="etiquetas">${t.estado === 'realizado' ? etiquetaCobro(t.estado_cobro) + ' ' + etiquetaGarantia(t) : `<span class="etiqueta ${t.estado === 'agendado' ? 'agendado' : 'vencida'}">${esc(t.estado)}</span>`}</div>
 
+    ${t.estado === 'realizado' ? (() => {
+      const total = Number(t.total) || 0, saldo = Number(t.saldo) || 0, pagado = Math.max(0, total - saldo);
+      const pct = total > 0 ? Math.round((pagado / total) * 100) : 100;
+      return `<div class="cobro-resumen">
+        <div class="fila"><span class="chico">Total del trabajo</span><span class="total">${pesos(total)}</span></div>
+        <div class="barra-pago" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Pagado"><span style="width:${pct}%"></span></div>
+        <div class="fila chico"><span>Pagó ${pesos(pagado)}</span><span>${saldo > 0 ? `<b>Debe ${pesos(saldo)}</b>` : '✔ Pagado completo'}</span></div>
+      </div>`; })() : ''}
+
+    <div class="acciones-redondas">
+      ${wa ? `<a class="accion-redonda wa" href="${esc(wa)}" target="_blank" rel="noopener"><span class="ico">${ic('chat', 26)}</span>${t.estado === 'realizado' ? 'WhatsApp' : 'Confirmar'}</a>` : ''}
+      ${linkMaps(direccionCliente, ubicacionCliente) ? `<a class="accion-redonda" href="${esc(linkMaps(direccionCliente, ubicacionCliente))}" target="_blank" rel="noopener"><span class="ico">${ic('mapa', 26)}</span>Cómo llegar</a>` : ''}
+      ${t.cliente_telefono ? `<a class="accion-redonda" href="tel:${esc(String(t.cliente_telefono).replace(/[^\d+]/g, ''))}"><span class="ico">${ic('telefono', 26)}</span>Llamar</a>` : ''}
+      ${t.estado === 'realizado' ? `<a class="accion-redonda" href="#/recibo/${esc(t.id)}"><span class="ico">${ic('documento', 26)}</span>Comprobante</a>` : ''}
+      <a class="accion-redonda" href="#/trabajo-editar/${esc(t.id)}"><span class="ico">${ic('editar', 26)}</span>Editar</a>
+    </div>
+
     <div class="tarjeta">
       ${t.equipo_id ? `<div class="dato"><b>Equipo</b> <a href="#/equipo/${esc(t.equipo_id)}">${esc(descEquipo(t))}</a></div>` : ''}
       ${t.falla_reportada ? `<div class="dato"><b>Falla</b> ${esc(t.falla_reportada)}</div>` : ''}
@@ -53,12 +70,8 @@ export async function vistaTrabajoDetalle(app, id) {
     </div>
 
     ${t.estado === 'agendado' ? `<div id="rapidos-tr">${botonesRapidos({ nombre: t.cliente_nombre, telefono: t.cliente_telefono, direccion: direccionCliente, ubicacion: ubicacionCliente })}</div>` : ''}
-    <div class="botones">
-      ${t.estado === 'agendado' ? `<a class="btn" href="#/trabajo-editar/${esc(t.id)}/completar">${ic('check', 18)} Completar trabajo</a>` : ''}
-      ${wa ? `<a class="btn whatsapp" href="${esc(wa)}" target="_blank" rel="noopener">${ic('chat', 18)} ${t.estado === 'realizado' ? 'Mensaje' : 'Confirmar turno'}</a>` : ''}
-      ${t.estado === 'realizado' ? `<a class="btn secundario" href="#/recibo/${esc(t.id)}">${ic('documento', 18)} Boleta</a>` : ''}
-      <a class="btn secundario" href="#/trabajo-editar/${esc(t.id)}">${ic('editar', 18)} Editar</a>
-    </div>
+    ${t.estado === 'agendado' ? `<div class="botones"><a class="btn ancho" href="#/trabajo-editar/${esc(t.id)}/completar">${ic('check', 18)} Completar trabajo</a></div>` : ''}
+    ${t.estado === 'realizado' && Number(t.saldo) > 0 ? `<div class="botones"><button class="btn ancho verde" type="button" data-ir-pago>${ic('precio', 18)} Registrar pago</button></div>` : ''}
     ${tieneAlias() && t.estado === 'realizado' && Number(t.saldo) > 0 ? `<div class="botones">
       ${t.cliente_telefono ? `<a class="btn alias" href="${esc(linkWhatsApp(t.cliente_telefono, mensajeAlias(t.cliente_nombre, Number(t.saldo))))}" target="_blank" rel="noopener">${ic('tarjeta', 18)} Pasar alias (${pesos(t.saldo)})</a>` : ''}
       <button class="btn secundario" type="button" data-copiar-alias>${ic('copiar', 18)} Copiar alias</button>
@@ -134,6 +147,11 @@ export async function vistaTrabajoDetalle(app, id) {
     err ? fallo(err) : recargar();
   });
 
+  app.querySelector('[data-ir-pago]')?.addEventListener('click', () => {
+    const f = app.querySelector('#f-pago');
+    f?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => f?.querySelector('[name=monto]')?.focus({ preventScroll: true }), 350);
+  });
   app.querySelector('#f-pago')?.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const d = datosFormulario(ev.target);

@@ -5,6 +5,9 @@ import { montarPresupuestosInicio } from './presupuestos.js';
 import { cargarNegocio } from '../negocio.js';
 import { montarClima } from '../clima.js';
 import { esc, pesos, fechaHora, fecha, etiquetaCobro } from '../util.js';
+import { ic } from '../iconos.js';
+
+const horaCorta = (iso) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 export async function vistaInicio(app) {
   // Perfil: avisar si el usuario todavía no fue activado
@@ -40,34 +43,42 @@ export async function vistaInicio(app) {
     </div>
     <div id="resultados" hidden></div>
     <div id="tablero">
-    <div class="resumen">
-      <div class="tarjeta"><div class="sub">Turnos de hoy</div><div class="numero">${turnosHoy.length}</div></div>
-      <div class="tarjeta"><div class="sub">Turnos pendientes</div><div class="numero">${turnos.data.length}</div></div>
-      <a class="tarjeta" href="#/resumen"><div class="sub">Me deben ›</div><div class="numero deuda">${pesos(totalDeuda)}</div></a>
-      <div class="tarjeta"><div class="sub">Clientes</div><div class="numero">${clientes.count ?? 0}</div></div>
+    <div class="resumen dos flota">
+      <a class="tarjeta" href="#/agenda"><div class="sub">Turnos hoy</div><div class="numero">${turnosHoy.length}</div>
+        <div class="detalle">${turnos.data.length} pendiente${turnos.data.length === 1 ? '' : 's'} ›</div></a>
+      <a class="tarjeta" href="#/resumen"><div class="sub">Te deben</div><div class="numero deuda">${pesos(totalDeuda)}</div>
+        <div class="detalle">${deudas.data.length} trabajo${deudas.data.length === 1 ? '' : 's'} ›</div></a>
     </div>
 
-    <div class="botones dos"><a class="btn" href="#/trabajo-nuevo">+ Trabajo / turno</a><a class="btn secundario" href="#/cliente-nuevo">+ Cliente</a></div>
+    <div class="acciones-rapidas">
+      <a class="accion-rapida principal" href="#/trabajo-nuevo"><span class="ico">${ic('herramienta', 28)}</span>Nuevo trabajo</a>
+      <a class="accion-rapida" href="#/cliente-nuevo"><span class="ico">${ic('clientes', 28)}</span>Nuevo cliente</a>
+      <a class="accion-rapida" href="#/presupuestos"><span class="ico">${ic('documento', 28)}</span>Presupuesto</a>
+      <a class="accion-rapida verde" href="#/resumen"><span class="ico">${ic('precio', 28)}</span>Cobrar</a>
+    </div>
 
-    <h2>Próximos turnos</h2>
-    ${turnos.data.length ? turnos.data.map((t) => `
-      <a class="tarjeta" href="#/trabajo/${esc(t.id)}">
-        <div class="fila">
+    <div class="fila"><h2>Próximos turnos</h2><a class="ver-todo" href="#/agenda">Ver agenda ›</a></div>
+    ${turnos.data.length ? `<div class="grupo">${turnos.data.slice(0, 8).map((t) => {
+      const esHoy = t.fecha_turno && new Date(t.fecha_turno).toDateString() === hoy;
+      return `
+      <a class="tarjeta fila-turno" href="#/trabajo/${esc(t.id)}">
+        <div class="hora">${t.fecha_turno ? `${esHoy ? '<small>Hoy</small>' : `<small>${esc(new Date(t.fecha_turno).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric' }))}</small>`}${esc(horaCorta(t.fecha_turno))}` : '<small>Sin</small>fecha'}</div>
+        <div class="cuerpo">
           <div class="titulo">${esc(t.cliente_nombre)} ${esc(t.cliente_apellido)}</div>
-          <span class="etiqueta agendado">${t.fecha_turno ? esc(fechaHora(t.fecha_turno)) : 'Sin fecha'}</span>
+          <div class="sub">${esc([t.equipo_tipo, t.equipo_marca].filter(Boolean).join(' '))}${t.falla_reportada ? ' — ' + esc(t.falla_reportada) : ''}</div>
         </div>
-        <div class="sub">${esc([t.equipo_tipo, t.equipo_marca].filter(Boolean).join(' '))}${t.falla_reportada ? ' — ' + esc(t.falla_reportada) : ''}</div>
-      </a>`).join('') : '<p class="vacio">No hay turnos agendados.</p>'}
+        <span class="flecha">›</span>
+      </a>`; }).join('')}</div>` : '<p class="vacio">No hay turnos agendados.</p>'}
 
     <h2>Me deben</h2>
-    ${deudas.data.length ? deudas.data.map((d) => `
+    ${deudas.data.length ? '<div class="grupo">' + deudas.data.map((d) => `
       <a class="tarjeta" href="#/trabajo/${esc(d.id)}">
         <div class="fila">
           <div class="titulo">${esc(d.cliente_nombre)} ${esc(d.cliente_apellido)}</div>
           <strong>${pesos(d.saldo)}</strong>
         </div>
         <div class="sub">Trabajo del ${esc(fecha(d.fecha_realizado))} · total ${pesos(d.total)} ${etiquetaCobro(d.estado_cobro)}</div>
-      </a>`).join('') : '<p class="vacio">Nadie te debe nada.</p>'}
+      </a>`).join('') + '</div>' : '<p class="vacio">Nadie te debe nada.</p>'}
 
     <div id="presupuestos-ini" hidden></div>
     <div id="recordatorios" hidden></div>

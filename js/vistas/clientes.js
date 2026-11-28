@@ -13,26 +13,57 @@ import { cargarIndice, filtrar, tarjetaCliente } from '../buscar.js';
 // LISTA DE CLIENTES con buscador
 // ---------------------------------------------------------------------
 export async function vistaClientes(app) {
-  const indice = await cargarIndice();
+  const [indice, est] = await Promise.all([
+    cargarIndice(),
+    sb.from('trabajos_resumen').select('cliente_id, saldo, en_garantia').eq('estado', 'realizado'),
+  ]);
+  // Deuda y garantía por cliente (si falla, la lista igual funciona)
+  const deuda = {}, garantia = new Set();
+  for (const t of est.data || []) {
+    if (Number(t.saldo) > 0) deuda[t.cliente_id] = (deuda[t.cliente_id] || 0) + Number(t.saldo);
+    if (t.en_garantia) garantia.add(t.cliente_id);
+  }
+  let filtro = 'todos';
 
   app.innerHTML = `
-    <div class="fila"><h1>Clientes</h1><a class="btn" href="#/cliente-nuevo">+ Nuevo</a></div>
-    <input class="buscador" id="buscar" type="search" placeholder="Nombre, apellido, DNI, teléfono o equipo" autocomplete="off">
-    <p class="sub" id="cuenta"></p>
+    <div class="hero chica">
+      <div class="hero-cab"><h1>Clientes</h1><span class="sub" id="cuenta"></span></div>
+      <input class="buscador" id="buscar" type="search" placeholder="Nombre, DNI, teléfono o equipo" autocomplete="off" aria-label="Buscar cliente">
+    </div>
+    <div class="chips-filtro" role="group" aria-label="Filtrar clientes">
+      <button class="chip-filtro activo" data-filtro="todos">Todos</button>
+      <button class="chip-filtro" data-filtro="deben">Me deben (${Object.keys(deuda).length})</button>
+      <button class="chip-filtro" data-filtro="garantia">En garantía (${garantia.size})</button>
+    </div>
     <div id="lista"></div>`;
 
   const lista = app.querySelector('#lista');
   const cuenta = app.querySelector('#cuenta');
-  const pintar = (texto) => {
-    const res = filtrar(indice, texto);
-    cuenta.textContent = texto.trim() ? `${res.length} resultado${res.length === 1 ? '' : 's'}` : `${indice.length} clientes`;
-    lista.innerHTML = res.length
-      ? res.map(tarjetaCliente).join('')
-      : `<p class="vacio">${indice.length ? 'No se encontró ningún cliente.' : 'Todavía no cargaste clientes.'}</p>`;
-  };
   const buscar = app.querySelector('#buscar');
-  buscar.addEventListener('input', () => pintar(buscar.value));
-  pintar('');
+  const extra = (c) => {
+    const e = [];
+    if (deuda[c.id]) e.push(`<span class="etiqueta debe">Debe ${pesos(deuda[c.id])}</span>`);
+    if (garantia.has(c.id)) e.push('<span class="etiqueta garantia">En garantía</span>');
+    return e.length ? `<div class="etiquetas" style="margin:6px 0 0">${e.join('')}</div>` : '';
+  };
+  const pintar = () => {
+    const texto = buscar.value;
+    let res = filtrar(indice, texto);
+    if (filtro === 'deben') res = res.filter(({ c }) => deuda[c.id]);
+    if (filtro === 'garantia') res = res.filter(({ c }) => garantia.has(c.id));
+    cuenta.textContent = texto.trim() || filtro !== 'todos' ? `${res.length} de ${indice.length}` : `${indice.length} en total`;
+    lista.innerHTML = res.length
+      ? `<div class="grupo">${res.map((r) => tarjetaCliente(r, extra(r.c))).join('')}</div>`
+      : `<p class="vacio">${indice.length ? 'No se encontró ningún cliente.' : 'Todavía no cargaste clientes.'}</p>
+         <div class="botones"><a class="btn secundario" href="#/cliente-nuevo">+ Cargar cliente nuevo</a></div>`;
+  };
+  buscar.addEventListener('input', pintar);
+  app.querySelectorAll('[data-filtro]').forEach((b) => b.addEventListener('click', () => {
+    filtro = b.dataset.filtro;
+    app.querySelectorAll('[data-filtro]').forEach((x) => x.classList.toggle('activo', x === b));
+    pintar();
+  }));
+  pintar();
 }
 
 // ---------------------------------------------------------------------

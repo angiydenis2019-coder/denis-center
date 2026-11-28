@@ -46,11 +46,23 @@ export function filtrar(indice, texto) {
   return resultado;
 }
 
-export function tarjetaCliente({ c, equipo }) {
+// Iniciales y color fijo por cliente (el color sigue a la persona, no a su posición)
+function avatar(c) {
+  const ini = ((c.nombre || '').trim()[0] || '') + ((c.apellido || '').trim()[0] || '');
+  let h = 0; for (const ch of String(c.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return `<span class="avatar c${h % 5}" aria-hidden="true">${esc(ini.toUpperCase() || '?')}</span>`;
+}
+
+export function tarjetaCliente({ c, equipo }, extra = '') {
   return `
-    <a class="tarjeta" href="#/cliente/${esc(c.id)}">
+    <a class="tarjeta con-avatar" href="#/cliente/${esc(c.id)}">
+      ${avatar(c)}
+      <div class="cuerpo">
       <div class="titulo">${esc(c.apellido)}${c.apellido ? ', ' : ''}${esc(c.nombre)}</div>
       <div class="sub">${[c.dni && 'DNI ' + esc(c.dni), c.telefono && esc(c.telefono), esc(c.direccion)].filter(Boolean).join(' · ')}</div>
       ${equipo ? `<div class="sub pista">${ic('herramienta', 16)} ${esc([descEquipo(equipo), equipo.numero_serie && 'N° ' + equipo.numero_serie].filter(Boolean).join(' · '))}</div>` : ''}
+      ${extra}
+      </div>
+      <span class="flecha">›</span>
     </a>`;
 }
