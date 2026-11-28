@@ -168,7 +168,7 @@ async function manejar(req) {
   if (cuerpo.accion === 'pedido-clave') {
     // Un técnico tocó "¿Olvidaste tu contraseña?": avisar una sola vez por pedido reciente
     const email = String(cuerpo.email || '').trim().toLowerCase();
-    const { data: perfil } = await admin.from('perfiles').select('id, nombre, negocio_id').ilike('email', email).maybeSingle();
+    const { data: perfil } = await admin.from('perfiles').select('id, nombre, negocio_id').eq('email', email).maybeSingle();
     if (!perfil) return responder({ ok: true, enviados: 0 });
     const hace = new Date(Date.now() - 5 * 60 * 1000).toISOString();
     const { data: pedido } = await admin.from('pedidos_clave').select('id').eq('usuario_id', perfil.id)
