@@ -183,7 +183,7 @@ a.tarjeta:active { background: var(--azul-claro); }
   width: 58px; height: 58px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
   background: var(--primario); color: var(--sobre-primario); box-shadow: 0 6px 18px rgba(11,61,122,.35); }
 [data-tema="oscura"] .fab { box-shadow: 0 6px 18px rgba(0,0,0,.5); }
-[data-tema="azul"] .fab { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(30px + env(safe-area-inset-bottom));
+[data-tema="azul"] .fab { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom));
   border-radius: 50%; border: 4px solid var(--nav-fondo); width: 62px; height: 62px; }
 
 /* ---------- Formularios ---------- */
@@ -244,7 +244,6 @@ textarea { min-height: 80px; resize: vertical; }
 .nav a.activo { color: var(--azul); font-weight: 700; }
 .nav-hueco { display: none; }
 [data-tema="azul"] .nav { box-shadow: 0 -4px 16px rgba(11,61,122,.08); border-top-color: transparent; }
-[data-tema="azul"] body.con-fab .nav-hueco { display: block; width: 70px; flex: 0 0 70px; }
 
 /* ---------- Apariencia (selector de tema en Ajustes) ---------- */
 .temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -610,3 +609,6 @@ a.tarjeta.fila-turno, .fila-turno { display: flex; align-items: center; gap: 12p
 [data-tema="azul"] .hero .segmentado button { color: #dbe8f8; }
 [data-tema="azul"] .hero .segmentado button.activo { background: #fff; color: var(--azul); }
 [data-tema="azul"] .hero.chica + .agenda-nav, [data-tema="azul"] .hero.chica + .botones { margin-top: 14px; }
+[data-tema="azul"] .fab { border-color: transparent; box-shadow: 0 8px 22px rgba(31,123,230,.35); }
+[data-tema="azul"] .fab:active { transform: translateX(-50%) scale(.94); }
+[data-tema="azul"] body.con-fab { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
