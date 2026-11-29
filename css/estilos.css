@@ -612,3 +612,16 @@ a.tarjeta.fila-turno, .fila-turno { display: flex; align-items: center; gap: 12p
 [data-tema="azul"] .fab { border-color: transparent; box-shadow: 0 8px 22px rgba(31,123,230,.35); }
 [data-tema="azul"] .fab:active { transform: translateX(-50%) scale(.94); }
 [data-tema="azul"] body.con-fab { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+
+/* Consultas (chat) */
+.chat { display: flex; flex-direction: column; gap: 8px; min-height: 140px; max-height: 58vh; overflow-y: auto; padding: 14px; }
+.burbuja { max-width: 82%; padding: 9px 13px 6px; border-radius: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+.burbuja .hora { font-size: .72rem; opacity: .7; text-align: right; margin-top: 2px; }
+.burbuja.otra { align-self: flex-start; background: var(--superficie-2, #eaf0f8); color: var(--texto); border-bottom-left-radius: 6px; }
+.burbuja.mia { align-self: flex-end; background: var(--acento); color: #fff; border-bottom-right-radius: 6px; }
+[data-tema="oscura"] .burbuja.mia { color: #0c1420; }
+.chat-escribir { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+.chat-escribir textarea { flex: 1; min-height: 52px; resize: vertical; }
+.chat-escribir .btn { flex: none; width: 56px; padding: 0; justify-content: center; }
+.recorte { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn-texto.peligro { color: var(--rojo, #c62828); }

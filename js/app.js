@@ -25,6 +25,7 @@ import { siguienteTema, temaActual, aplicarTema } from './tema.js';
 import { iniciarDictado } from './dictado.js';
 import { vistaPapelera } from './vistas/papelera.js';
 import { vistaRecibo } from './vistas/recibo.js';
+import { vistaAyuda, vistaConsultaPublica, vistaConsultasAdmin } from './vistas/consultas.js';
 
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
@@ -68,6 +69,8 @@ const rutas = {
   'papelera':       () => vistaPapelera(app),
   'recibo':         (id) => vistaRecibo(app, id),
   'admin':          () => vistaAdmin(app),
+  'ayuda':          () => (esSuperadmin() ? vistaConsultasAdmin(app) : vistaAyuda(app)),
+  'consultas':      (id) => vistaConsultasAdmin(app, id),
   'cambiar-clave':  () => vistaCambiarClave(app, { voluntario: true }),
   'terminos':       () => vistaTerminos(app),
   'presupuesto':    (id) => vistaPresupuestoDetalle(app, id),
@@ -96,6 +99,13 @@ async function navegar() {
   if (recuperandoClave && sesion) {
     nav.hidden = true; fab.hidden = true; document.body.classList.remove('con-fab');
     return vistaCambiarClave(app, { alTerminar: () => { recuperandoClave = false; location.hash = '#/inicio'; navegar(); } });
+  }
+  // Consultas sin cuenta (o antes de registrarse)
+  if (location.hash.startsWith('#/consulta') && !location.hash.startsWith('#/consultas')) {
+    if (sesion) { location.hash = '#/ayuda'; return; }
+    nav.hidden = true; fab.hidden = true; btnSalir.hidden = true; btnTema.hidden = true;
+    document.body.classList.remove('con-fab');
+    return vistaConsultaPublica(app);
   }
   if (!sesion && location.hash.startsWith('#/terminos')) {
     nav.hidden = true; fab.hidden = true;
@@ -126,7 +136,7 @@ async function navegar() {
 
   const [nombre, id, extra] = location.hash.replace(/^#\//, '').split('/');
   let ruta = rutas[nombre] ? nombre : 'inicio';
-  if (ruta === 'admin' && !esSuperadmin()) ruta = 'inicio';
+  if ((ruta === 'admin' || ruta === 'consultas') && !esSuperadmin()) ruta = 'inicio';
   nav.querySelectorAll('a').forEach((a) => {
     const r = a.dataset.ruta;
     a.classList.toggle('activo', r === ruta || (r === 'clientes' && /^(cliente|equipo|trabajo|recibo)/.test(ruta)) || (r === 'gestion' && /^(presupuesto|precios|resumen|papelera)/.test(ruta)) || (r === 'ajustes' && /^(admin|cambiar-clave|terminos)/.test(ruta)));
@@ -143,22 +153,43 @@ async function navegar() {
   }
   window.scrollTo(0, 0);
   if (esSuperadmin()) avisoSolicitudes(ruta);
+  else avisoRespuestas(ruta);
 }
 
 // Superadministrador: cuántas solicitudes de técnicos esperan aprobación
 async function avisoSolicitudes(ruta) {
   if (!navigator.onLine) return;
-  const [inv, ped] = await Promise.all([
+  const [inv, ped, con] = await Promise.all([
     sb.from('invitaciones').select('id', { count: 'exact', head: true }).eq('estado', 'completada'),
     sb.from('pedidos_clave').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
+    sb.rpc('admin_consultas_sin_leer'),
   ]);
-  if (inv.error && ped.error) return;
-  const count = (inv.count || 0) + (ped.count || 0);
+  if (inv.error && ped.error && con.error) return;
+  const consultas = con.error ? 0 : (con.data || 0);
+  const pedidos = (inv.count || 0) + (ped.count || 0);
+  const count = pedidos + consultas;
   const enlace = nav.querySelector('a[data-ruta=ajustes]');
   enlace?.querySelector('.globito')?.remove();
   if (count > 0) enlace?.insertAdjacentHTML('beforeend', `<span class="globito" aria-label="${count} solicitudes">${count}</span>`);
-  if (ruta === 'inicio' && count > 0 && !app.querySelector('.aviso-solicitudes')) {
-    app.insertAdjacentHTML('afterbegin', `<a class="tarjeta banner aviso-solicitudes" href="#/admin">🔔 <b>${count === 1 ? 'Tenés 1 pedido' : `Tenés ${count} pedidos`}</b> de técnicos para revisar <span>›</span></a>`);
+  if (ruta === 'inicio' && pedidos > 0 && !app.querySelector('.aviso-solicitudes')) {
+    app.insertAdjacentHTML('afterbegin', `<a class="tarjeta banner aviso-solicitudes" href="#/admin">🔔 <b>${pedidos === 1 ? 'Tenés 1 pedido' : `Tenés ${pedidos} pedidos`}</b> de técnicos para revisar <span>›</span></a>`);
+  }
+  if (ruta === 'inicio' && consultas > 0 && !app.querySelector('.aviso-consultas')) {
+    app.insertAdjacentHTML('afterbegin', `<a class="tarjeta banner aviso-consultas" href="#/consultas">💬 <b>${consultas === 1 ? '1 mensaje nuevo' : `${consultas} mensajes nuevos`}</b> en Consultas <span>›</span></a>`);
+  }
+}
+
+// Técnico: respuestas nuevas a sus consultas
+async function avisoRespuestas(ruta) {
+  if (!navigator.onLine) return;
+  const enlace = nav.querySelector('a[data-ruta=ajustes]');
+  if (ruta === 'ayuda') { enlace?.querySelector('.globito')?.remove(); return; }
+  const { data, error } = await sb.rpc('consulta_sin_leer');
+  enlace?.querySelector('.globito')?.remove();
+  if (error || !data) return;
+  enlace?.insertAdjacentHTML('beforeend', `<span class="globito" aria-label="${data} respuestas">${data}</span>`);
+  if (ruta === 'inicio' && !app.querySelector('.aviso-consultas')) {
+    app.insertAdjacentHTML('afterbegin', `<a class="tarjeta banner aviso-consultas" href="#/ayuda">💬 <b>Te respondieron tu consulta</b> <span>›</span></a>`);
   }
 }
 

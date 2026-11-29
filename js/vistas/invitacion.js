@@ -57,7 +57,8 @@ export async function vistaInvitacion(app, token) {
       </label>
       <div class="botones"><button class="btn ancho" type="submit">Enviar mis datos</button></div>
       <p class="msg error" hidden></p>
-    </form>`;
+    </form>
+    <p class="sub" style="text-align:center"><a href="#/consulta">💬 ¿Tenés dudas antes de registrarte? Escribinos</a></p>`;
 
   const f = app.querySelector('#f-inv');
   const msg = f.querySelector('.msg');

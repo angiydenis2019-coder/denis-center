@@ -86,6 +86,12 @@ export async function vistaAjustes(app) {
 
     ` : ''}
 
+    <h2>Consultas</h2>
+    <div class="tarjeta">
+      <a class="enlace-fila" href="${superadmin ? '#/consultas' : '#/ayuda'}"><span class="con-ic">${ic('chat')} ${superadmin ? 'Consultas de técnicos' : 'Consultas y ayuda'}</span> <span>›</span></a>
+      <p class="sub" style="margin-bottom:0">${superadmin ? 'Mensajes de técnicos y de gente interesada en la app. Respondés desde acá.' : '¿Dudas o problemas con la app? Escribile a Denis y te responde acá mismo.'}</p>
+    </div>
+
     ${superadmin ? `<h2>Administración</h2>
     <div class="tarjeta">
       ${multi ? `<a class="enlace-fila" href="#/admin"><span class="con-ic">${ic('escudo')} Técnicos y cuentas</span> <span>›</span></a>

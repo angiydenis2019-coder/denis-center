@@ -2,6 +2,7 @@
 //   clave:     devuelve la clave pública para activar los avisos (la crea la primera vez)
 //   solicitud: un técnico completó el formulario de invitación -> aviso al superadministrador
 //   pedido-clave: un técnico pidió contraseña nueva -> aviso al superadministrador
+//   consulta:  mensaje nuevo en Consultas -> aviso al superadministrador o al técnico que preguntó
 //   prueba:    aviso de prueba a los celulares del usuario conectado
 // Se pega completa en Supabase > Edge Functions > Deploy a new function > Via Editor (nombre: avisos)
 // y se desactiva "Verify JWT" (la usan también técnicos que todavía no tienen cuenta).
@@ -185,6 +186,32 @@ async function manejar(req) {
       url: './#/admin',
       etiqueta: 'clave-' + pedido.id,
     });
+    return responder({ ok: true, enviados });
+  }
+
+  if (cuerpo.accion === 'consulta') {
+    // Mensaje nuevo en Consultas: avisa una sola vez por mensaje, y solo si es reciente
+    const { data: m } = await admin.from('consultas_mensajes').select('id, consulta_id, de_admin, texto, creado_en')
+      .eq('id', String(cuerpo.mensaje_id || '')).is('avisado_en', null).maybeSingle();
+    if (!m || Date.now() - new Date(m.creado_en).getTime() > 10 * 60 * 1000) return responder({ ok: true, enviados: 0 });
+    await admin.from('consultas_mensajes').update({ avisado_en: new Date().toISOString() }).eq('id', m.id);
+    const { data: c } = await admin.from('consultas').select('id, nombre, usuario_id').eq('id', m.consulta_id).maybeSingle();
+    if (!c) return responder({ ok: true, enviados: 0 });
+    const corto = m.texto.length > 120 ? m.texto.slice(0, 117) + '…' : m.texto;
+    let ids = [];
+    let datos;
+    if (m.de_admin) {
+      if (!c.usuario_id) return responder({ ok: true, enviados: 0 }); // sin cuenta: lo ve al volver a la página
+      ids = [c.usuario_id];
+      datos = { titulo: 'Te respondieron tu consulta', cuerpo: corto, url: './#/ayuda', etiqueta: 'consulta-' + c.id };
+    } else {
+      const { data: supers } = await admin.from('perfiles').select('id').eq('es_superadmin', true).eq('activo', true);
+      ids = (supers || []).map((p) => p.id);
+      datos = { titulo: 'Consulta de ' + c.nombre, cuerpo: corto, url: './#/consultas/' + c.id, etiqueta: 'consulta-' + c.id };
+    }
+    if (!ids.length) return responder({ ok: true, enviados: 0 });
+    const { data: subs } = await admin.from('suscripciones_push').select('*').in('usuario_id', ids);
+    const enviados = await avisarA(admin, subs || [], datos);
     return responder({ ok: true, enviados });
   }
 

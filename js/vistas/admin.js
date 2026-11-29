@@ -15,7 +15,7 @@ function mensajeBienvenida({ nombre, email, clave }) {
     + `2) Entrá con:\n   Correo: ${email}\n   Contraseña provisoria: *${clave}*\n`
     + `3) La app te va a pedir que elijas tu propia contraseña.\n`
     + `4) En el menú del navegador tocá *Instalar app* (o *Agregar a pantalla principal*).\n\n`
-    + `Después, en Ajustes, cargá el nombre de tu negocio, tu logo y tu alias.\n\nConsultas: ${CONTACTO_EMAIL}`;
+    + `Después, en Ajustes, cargá el nombre de tu negocio, tu logo y tu alias.\n\nConsultas: desde la app, en *Ajustes → Consultas y ayuda*, o a ${CONTACTO_EMAIL}`;
 }
 
 // Llama a la función "admin-usuarios" de Supabase y devuelve el mensaje de error legible
@@ -39,7 +39,7 @@ function mensajeClaveNueva({ nombre, email, clave }) {
     + `1) Abrí la app: ${linkApp()}\n`
     + `2) Entrá con:\n   Correo: ${email}\n   Contraseña provisoria: *${clave}*\n`
     + `3) La app te va a pedir que elijas una contraseña nueva. Anotala en un lugar seguro.\n\n`
-    + `Tus datos siguen todos guardados. Consultas: ${CONTACTO_EMAIL}`;
+    + `Tus datos siguen todos guardados. Consultas: ${linkApp()}#/consulta o ${CONTACTO_EMAIL}`;
 }
 
 function tarjetaClave({ titulo, nombre, email, clave, telefono, tipo = 'alta' }) {
@@ -163,7 +163,7 @@ export async function vistaAdmin(app) {
     const link = `${linkApp()}#/invitacion/${token}`;
     const msj = `Hola, te invito a usar *DC*, la app para registrar tus trabajos, clientes, turnos y garantías.\n\n`
       + `Completá tus datos en este link (vence en 7 días y se usa una sola vez):\n${link}\n\n`
-      + `Cuando los revise, te mando el acceso por acá. Consultas: ${CONTACTO_EMAIL}`;
+      + `Cuando los revise, te mando el acceso por acá.\n\n¿Dudas? Escribinos acá: ${linkApp()}#/consulta (o a ${CONTACTO_EMAIL})`;
     const tel = fi.telefono.value.trim();
     zona.innerHTML = `
       <div class="tarjeta banner" id="resultado-invitacion">
