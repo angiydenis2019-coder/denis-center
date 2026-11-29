@@ -625,3 +625,18 @@ a.tarjeta.fila-turno, .fila-turno { display: flex; align-items: center; gap: 12p
 .chat-escribir .btn { flex: none; width: 56px; padding: 0; justify-content: center; }
 .recorte { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btn-texto.peligro { color: var(--rojo, #c62828); }
+
+/* Equipos en el taller */
+.dos-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.condiciones { margin: 6px 0 10px; padding-left: 20px; font-size: .92rem; line-height: 1.5; color: var(--texto); display: flex; flex-direction: column; gap: 6px; }
+.firma-caja { position: relative; border: 1px solid var(--borde); border-radius: 16px; background: #fbfdff; height: 160px; overflow: hidden; }
+.firma-caja::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 34px; border-top: 1px solid #c3cfdf; pointer-events: none; }
+.firma-caja canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.firma-caja .btn-texto { position: absolute; top: 6px; right: 8px; }
+[data-tema="oscura"] .firma-caja { background: #f4f7fb; }
+.pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 6px; font-size: .75rem; color: var(--gris); }
+.pasos .paso span { display: block; height: 6px; border-radius: 99px; background: var(--borde); margin-bottom: 4px; }
+.pasos .paso.hecho span { background: var(--acento); }
+.pasos .paso.actual { color: var(--naranja); font-weight: 700; }
+.pasos .paso.actual span { background: var(--naranja); }
+.msg.ok { color: var(--verde); }

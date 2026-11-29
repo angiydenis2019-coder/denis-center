@@ -26,6 +26,7 @@ import { iniciarDictado } from './dictado.js';
 import { vistaPapelera } from './vistas/papelera.js';
 import { vistaRecibo } from './vistas/recibo.js';
 import { vistaAyuda, vistaConsultaPublica, vistaConsultasAdmin } from './vistas/consultas.js';
+import { vistaTaller, vistaTallerCondiciones, vistaRecepcionNueva, vistaRecepcion, vistaRecepcionComprobante } from './vistas/taller.js';
 
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
@@ -71,6 +72,10 @@ const rutas = {
   'admin':          () => vistaAdmin(app),
   'ayuda':          () => (esSuperadmin() ? vistaConsultasAdmin(app) : vistaAyuda(app)),
   'consultas':      (id) => vistaConsultasAdmin(app, id),
+  'taller':         () => vistaTaller(app),
+  'taller-condiciones': () => vistaTallerCondiciones(app),
+  'recepcion-nueva': (clienteId) => vistaRecepcionNueva(app, clienteId),
+  'recepcion':      (id, extra) => (extra === 'comprobante' ? vistaRecepcionComprobante(app, id) : vistaRecepcion(app, id, extra)),
   'cambiar-clave':  () => vistaCambiarClave(app, { voluntario: true }),
   'terminos':       () => vistaTerminos(app),
   'presupuesto':    (id) => vistaPresupuestoDetalle(app, id),
@@ -139,7 +144,7 @@ async function navegar() {
   if ((ruta === 'admin' || ruta === 'consultas') && !esSuperadmin()) ruta = 'inicio';
   nav.querySelectorAll('a').forEach((a) => {
     const r = a.dataset.ruta;
-    a.classList.toggle('activo', r === ruta || (r === 'clientes' && /^(cliente|equipo|trabajo|recibo)/.test(ruta)) || (r === 'gestion' && /^(presupuesto|precios|resumen|papelera)/.test(ruta)) || (r === 'ajustes' && /^(admin|cambiar-clave|terminos)/.test(ruta)));
+    a.classList.toggle('activo', r === ruta || (r === 'clientes' && /^(cliente|equipo|trabajo|recibo)/.test(ruta)) || (r === 'gestion' && /^(presupuesto|precios|resumen|papelera|taller|recepcion)/.test(ruta)) || (r === 'ajustes' && /^(admin|cambiar-clave|terminos)/.test(ruta)));
   });
 
   fab.hidden = !['inicio', 'agenda', 'clientes', 'cliente', 'equipo'].includes(ruta);

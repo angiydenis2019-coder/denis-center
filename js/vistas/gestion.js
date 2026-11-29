@@ -20,6 +20,11 @@ export async function vistaGestion(app) {
       ${esAdmin ? `<a class="enlace-fila" href="#/resumen"><span class="con-ic">${ic('grafico')} Resumen de ganancias</span> <span>›</span></a>` : ''}
       <a class="enlace-fila" href="#/precios"><span class="con-ic">${ic('precio')} Lista de precios</span> <span>›</span></a>
       ${esAdmin ? `<a class="enlace-fila" href="#/papelera"><span class="con-ic">${ic('basura')} Papelera</span> <span>›</span></a>` : ''}
+    </div>
+    <h2>Herramientas</h2>
+    <div class="tarjeta">
+      <a class="enlace-fila" href="#/taller"><span class="con-ic">${ic('herramienta')} Equipos en el taller</span> <span>›</span></a>
+      <p class="sub" style="margin-bottom:0">Orden de recepción firmada, aviso de listo y carta documento si el cliente no lo retira. Para usar cuando haga falta.</p>
     </div>`;
 
   // Números rápidos (si fallan, se muestra un guion)
