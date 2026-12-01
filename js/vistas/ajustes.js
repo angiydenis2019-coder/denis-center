@@ -1,3 +1,4 @@
+import { modoFiestas, conNieve, conLuces, guardarFiestas } from '../fiestas.js';
 import { ic } from '../iconos.js';
 import { sb, usuarioActual } from '../supabase.js';
 import { negocio, cargarNegocio, guardarNegocio, esMultinegocio, esSuperadmin, logoNegocio } from '../negocio.js';
@@ -134,6 +135,17 @@ export async function vistaAjustes(app) {
       <p class="sub" style="margin-bottom:0">Se guarda en este celular. También podés cambiarlo con el botón de la paleta, arriba.</p>
     </div>
 
+    <h3 class="titulo-pref">Modo fiestas</h3>
+    <div class="tarjeta">
+      <p style="margin-top:0">Nieve, luces y gorrito en la app, y la tarjeta para saludar a tus clientes.</p>
+      <div class="segmentado ancho" role="group" aria-label="Modo fiestas">
+        ${[['auto', 'Automático'], ['siempre', 'Siempre'], ['apagado', 'Apagado']].map(([v, t]) => `<button type="button" data-fiestas="${v}" class="${modoFiestas() === v ? 'activo' : ''}">${t}</button>`).join('')}
+      </div>
+      <p class="sub" id="ayuda-fiestas">${{ auto: 'Se prende solo del 1 de diciembre al 6 de enero.', siempre: 'Queda prendido hasta que lo apagues.', apagado: 'La app se ve como siempre, sin adornos.' }[modoFiestas()]}</p>
+      <label class="fila" style="cursor:pointer; font-weight:500"><span>Nieve cayendo</span><input type="checkbox" id="f-nieve" style="width:22px;height:22px" ${conNieve() ? 'checked' : ''}></label>
+      <label class="fila" style="cursor:pointer; font-weight:500; margin-bottom:0"><span>Guirnalda de luces</span><input type="checkbox" id="f-luces" style="width:22px;height:22px" ${conLuces() ? 'checked' : ''}></label>
+    </div>
+
     <h3 class="titulo-pref">Dictado por voz</h3>
     <div class="tarjeta">
       ${dictadoDisponible ? `<label class="fila" style="margin:0; cursor:pointer">
@@ -155,6 +167,14 @@ export async function vistaAjustes(app) {
     <p class="sub version"><a href="#/terminos">Términos, condiciones y privacidad</a>${miPerfilTerminos(yo)}<br>DC ${VERSION_APP}</p>
   `;
 
+  const ayudasFiestas = { auto: 'Se prende solo del 1 de diciembre al 6 de enero.', siempre: 'Queda prendido hasta que lo apagues.', apagado: 'La app se ve como siempre, sin adornos.' };
+  app.querySelectorAll('[data-fiestas]').forEach((b) => b.addEventListener('click', () => {
+    guardarFiestas({ modo: b.dataset.fiestas });
+    app.querySelectorAll('[data-fiestas]').forEach((x) => x.classList.toggle('activo', x === b));
+    app.querySelector('#ayuda-fiestas').textContent = ayudasFiestas[b.dataset.fiestas];
+  }));
+  app.querySelector('#f-nieve')?.addEventListener('change', (e) => guardarFiestas({ nieve: e.target.checked }));
+  app.querySelector('#f-luces')?.addEventListener('change', (e) => guardarFiestas({ luces: e.target.checked }));
   app.querySelectorAll('[data-tema-op]').forEach((b) => b.addEventListener('click', () => {
     aplicarTema(b.dataset.temaOp);
     app.querySelectorAll('[data-tema-op]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));

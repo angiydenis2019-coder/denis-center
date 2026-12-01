@@ -6,6 +6,7 @@ import { cargarNegocio } from '../negocio.js';
 import { montarClima } from '../clima.js';
 import { esc, pesos, fechaHora, fecha, etiquetaCobro } from '../util.js';
 import { ic } from '../iconos.js';
+import { fiestasActivas, saludoFiestas, cuentaFiestas, decorarHero } from '../fiestas.js';
 
 const horaCorta = (iso) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
@@ -34,10 +35,12 @@ export async function vistaInicio(app) {
   const turnosHoy = turnos.data.filter((t) => t.fecha_turno && new Date(t.fecha_turno).toDateString() === hoy);
   const totalDeuda = deudas.data.reduce((s, d) => s + Number(d.saldo), 0);
 
+  const fiestas = fiestasActivas();
   app.innerHTML = `
     <div class="hero">
       <p class="fecha-hoy">${esc(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^\w/, (c) => c.toUpperCase()))}</p>
-      <h1>Hola, ${esc(perfil.nombre)}</h1>
+      <h1>${fiestas ? esc(saludoFiestas(perfil.nombre)) : `Hola, ${esc(perfil.nombre)}`}</h1>
+      ${fiestas && cuentaFiestas() ? `<p class="chip-fiestas">${ic('arbol', 16)} <span>${cuentaFiestas()}</span></p>` : ''}
       <div id="clima"></div>
       <input class="buscador" id="buscar-inicio" type="search" placeholder="Buscar cliente, DNI, teléfono o equipo" autocomplete="off" aria-label="Buscar cliente">
     </div>
@@ -56,6 +59,11 @@ export async function vistaInicio(app) {
       <a class="accion-rapida" href="#/presupuestos"><span class="ico">${ic('documento', 28)}</span>Presupuesto</a>
       <a class="accion-rapida verde" href="#/resumen"><span class="ico">${ic('precio', 28)}</span>Cobrar</a>
     </div>
+
+    ${fiestas ? `<a class="tarjeta tarjeta-fiestas" href="#/tarjeta-fiestas">
+      <span class="ico">${ic('regalo', 28)}</span>
+      <span class="cuerpo"><b>Saludá a tus clientes</b><span class="sub">Mandales una tarjeta de fiestas con tu logo</span></span>
+      <span class="flecha">›</span></a>` : ''}
 
     <div class="fila"><h2>Próximos turnos</h2><a class="ver-todo" href="#/agenda">Ver agenda ›</a></div>
     ${turnos.data.length ? `<div class="grupo">${turnos.data.slice(0, 8).map((t) => {
@@ -84,6 +92,7 @@ export async function vistaInicio(app) {
     <div id="recordatorios" hidden></div>
     </div>
   `;
+  decorarHero(app.querySelector('.hero'));
   montarClima(app.querySelector('#clima'));
   cargarNegocio().catch(() => {}).finally(() => montarRecordatorios(app.querySelector('#recordatorios')));
   montarPresupuestosInicio(app.querySelector('#presupuestos-ini')).catch(() => {});

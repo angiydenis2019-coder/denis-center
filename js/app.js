@@ -22,6 +22,8 @@ import { miPerfil, esMultinegocio } from './negocio.js';
 import { iniciarSincronizacion, prepararSalida, pedirSincronizacion } from './sincronizar.js';
 import { esc } from './util.js';
 import { siguienteTema, temaActual, aplicarTema } from './tema.js';
+import { aplicarFiestas } from './fiestas.js';
+import { vistaTarjetaFiestas } from './vistas/tarjeta-fiestas.js';
 import { iniciarDictado } from './dictado.js';
 import { vistaPapelera } from './vistas/papelera.js';
 import { vistaRecibo } from './vistas/recibo.js';
@@ -73,6 +75,7 @@ const rutas = {
   'ayuda':          () => (esSuperadmin() ? vistaConsultasAdmin(app) : vistaAyuda(app)),
   'consultas':      (id) => vistaConsultasAdmin(app, id),
   'taller':         () => vistaTaller(app),
+  'tarjeta-fiestas': () => vistaTarjetaFiestas(app),
   'taller-condiciones': () => vistaTallerCondiciones(app),
   'recepcion-nueva': (clienteId) => vistaRecepcionNueva(app, clienteId),
   'recepcion':      (id, extra) => (extra === 'comprobante' ? vistaRecepcionComprobante(app, id) : vistaRecepcion(app, id, extra)),
@@ -199,6 +202,7 @@ async function avisoRespuestas(ruta) {
 }
 
 aplicarTema(temaActual());
+aplicarFiestas();
 iniciarDictado(app);
 btnTema.addEventListener('click', () => {
   const t = siguienteTema();

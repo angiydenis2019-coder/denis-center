@@ -640,3 +640,37 @@ a.tarjeta.fila-turno, .fila-turno { display: flex; align-items: center; gap: 12p
 .pasos .paso.actual { color: var(--naranja); font-weight: 700; }
 .pasos .paso.actual span { background: var(--naranja); }
 .msg.ok { color: var(--verde); }
+
+/* Modo fiestas */
+.segmentado.ancho { display: flex; }
+.segmentado.ancho button { flex: 1; }
+.hero.festiva { position: relative; overflow: hidden; }
+.hero.festiva > :not(.nieve):not(.guirnalda) { position: relative; }
+.hero .nieve { position: absolute; inset: 0; pointer-events: none; }
+.hero .nieve i { position: absolute; top: -10px; border-radius: 50%; background: #fff; opacity: .75; animation: caer linear infinite; }
+[data-tema="clara"] .hero .nieve i, [data-tema="oscura"] .hero .nieve i { background: #9ec5f0; }
+@keyframes caer { from { transform: translateY(-10px); } to { transform: translateY(260px); } }
+.hero .guirnalda { position: absolute; left: 0; right: 0; top: 0; height: 30px; pointer-events: none; color: #2b4a73; }
+[data-tema="clara"] .hero .guirnalda { color: #c3d3e6; }
+.hero .guirnalda svg { position: absolute; inset: 0; width: 100%; height: 28px; }
+.hero .guirnalda div { position: absolute; inset: 0; display: flex; justify-content: space-around; padding: 0 6px; }
+.hero .guirnalda span { width: 10px; height: 14px; border-radius: 50% 50% 45% 45%; animation: brillo 1.6s ease-in-out infinite; }
+@keyframes brillo { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.hero.festiva .fecha-hoy { padding-top: 18px; }
+.chip-fiestas { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 6px 12px; border-radius: 99px; font-size: .9rem;
+  background: rgba(255,255,255,.16); }
+[data-tema="clara"] .chip-fiestas { background: #fde8ea; color: #a3242c; }
+[data-tema="oscura"] .chip-fiestas { background: #2a1a20; color: #ffb3b8; }
+@media (prefers-reduced-motion: reduce) { .hero .nieve, .hero .guirnalda span { animation: none; } }
+.tarjeta-fiestas { display: flex !important; align-items: center; gap: 14px; border: 1.5px solid #f2c7cb; margin-top: 14px; }
+[data-tema="oscura"] .tarjeta-fiestas { border-color: #5a2a30; }
+.tarjeta-fiestas .ico { width: 52px; height: 52px; border-radius: 16px; background: #fde8ea; color: #c0262f; display: flex; align-items: center; justify-content: center; flex: none; }
+.tarjeta-fiestas .cuerpo { flex: 1; display: flex; flex-direction: column; }
+.tarjeta-fiestas .flecha { color: #c0262f; font-size: 1.4rem; opacity: 1; }
+/* Gorrito de Papá Noel en el logo y en el botón + */
+body.fiestas .marca { position: relative; }
+body.fiestas .marca::before, body.fiestas .fab::after { content: ''; position: absolute; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M4 26C10 10 22 2 34 6L30 24Z' fill='%23d62f3a'/%3E%3Crect x='1' y='22' width='32' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='35' cy='6' r='4.5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / contain; }
+body.fiestas .marca::before { width: 32px; height: 26px; left: 12px; top: -12px; transform: rotate(18deg); z-index: 1; }
+body.fiestas .fab { overflow: visible; }
+body.fiestas .fab::after { width: 34px; height: 27px; right: -10px; top: -15px; transform: rotate(20deg); }
