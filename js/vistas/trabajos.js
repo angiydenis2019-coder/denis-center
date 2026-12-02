@@ -66,6 +66,7 @@ export async function vistaTrabajoDetalle(app, id) {
       ${t.falla_reportada ? `<div class="dato"><b>Falla</b> ${esc(t.falla_reportada)}</div>` : ''}
       ${t.diagnostico ? `<div class="dato"><b>Diagnóstico</b> ${esc(t.diagnostico)}</div>` : ''}
       ${t.trabajo_realizado ? `<div class="dato"><b>Se hizo</b> ${esc(t.trabajo_realizado)}</div>` : ''}
+      ${t.estado === 'realizado' && t.garantia_detalle && diasGarantia(t) ? `<div class="dato"><b>Detalle garantía</b> ${esc(t.garantia_detalle)}</div>` : ''}
       ${t.notas ? `<div class="dato"><b>Notas</b> ${esc(t.notas)}</div>` : ''}
     </div>
 
@@ -273,6 +274,12 @@ export async function vistaTrabajoFormulario(app, { id = null, clienteId = null,
           <input id="garantia_dias" name="garantia_dias" type="number" min="0" max="3650" step="1" inputmode="numeric" value="${diasGarantia(t)}">
           <div class="chips-garantia">${[[0, 'Sin garantía'], [30, '30'], [60, '60'], [90, '90'], [180, '6 meses'], [365, '1 año']]
             .map(([d, txt]) => `<button type="button" class="chip" data-dias="${d}">${txt}</button>`).join('')}</div>
+          <div id="campo-garantia-detalle" hidden>
+            <label for="garantia_detalle">Qué cubre la garantía <span class="ayuda">— sale en el comprobante del cliente</span></label>
+            <textarea id="garantia_detalle" name="garantia_detalle" rows="3" maxlength="500" placeholder="Ej: cubre la mano de obra y el capacitor colocado. No cubre golpes ni cortes de luz.">${v('garantia_detalle')}</textarea>
+            <div class="chips-garantia">${['Mano de obra', 'Repuestos colocados', 'No cubre golpes ni mal uso', 'No cubre cortes o subidas de tensión']
+              .map((x) => `<button type="button" class="chip" data-cubre="${x}">+ ${x}</button>`).join('')}</div>
+          </div>
         </div>
         ${conExtras ? `
         <label>Repuestos usados</label>
@@ -389,11 +396,36 @@ export async function vistaTrabajoFormulario(app, { id = null, clienteId = null,
   const campoGarantia = form.querySelector('#campo-garantia');
   if (campoGarantia && hayGarantiaPorTrabajo) {
     campoGarantia.hidden = false;
-    const marcar = () => campoGarantia.querySelectorAll('.chip').forEach((c) =>
+    const marcar = () => campoGarantia.querySelectorAll('.chip[data-dias]').forEach((c) =>
       c.classList.toggle('activo', Number(c.dataset.dias) === Number(form.garantia_dias.value)));
-    campoGarantia.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => { form.garantia_dias.value = c.dataset.dias; marcar(); }));
+    campoGarantia.querySelectorAll('.chip[data-dias]').forEach((c) => c.addEventListener('click', () => { form.garantia_dias.value = c.dataset.dias; marcar(); }));
     form.garantia_dias.addEventListener('input', marcar);
     marcar();
+  }
+  // Detalle de qué cubre la garantía (solo si ya se ejecutó sql/17 en Supabase)
+  let hayGarantiaDetalle = 'garantia_detalle' in t;
+  if (!hayGarantiaDetalle && hayGarantiaPorTrabajo) {
+    const { error: sinColumna } = await sb.from('trabajos').select('garantia_detalle').limit(1);
+    hayGarantiaDetalle = !sinColumna;
+  }
+  const campoDetalle = form.querySelector('#campo-garantia-detalle');
+  if (campoDetalle && hayGarantiaDetalle) {
+    const mostrar = () => { campoDetalle.hidden = !(Number(form.garantia_dias.value) > 0); };
+    form.garantia_dias.addEventListener('input', mostrar);
+    campoGarantia.querySelectorAll('[data-dias]').forEach((c) => c.addEventListener('click', mostrar));
+    campoDetalle.querySelectorAll('[data-cubre]').forEach((c) => c.addEventListener('click', () => {
+      const area = form.garantia_detalle, x = c.dataset.cubre;
+      let txt = area.value.trim();
+      if (/^No cubre/.test(x)) {
+        if (!txt.includes(x)) txt = txt ? `${txt.replace(/[.\s]*$/, '')}. ${x}.` : `${x}.`;
+      } else {
+        const m = txt.match(/^Cubre ([^.]*)\./);
+        if (!m) txt = `Cubre ${x.toLowerCase()}.` + (txt ? ` ${txt}` : '');
+        else if (!m[1].toLowerCase().includes(x.toLowerCase())) txt = txt.replace(/^Cubre ([^.]*)\./, `Cubre $1 y ${x.toLowerCase()}.`);
+      }
+      area.value = txt;
+    }));
+    mostrar();
   }
 
   form.addEventListener('submit', async (ev) => {
@@ -411,6 +443,7 @@ export async function vistaTrabajoFormulario(app, { id = null, clienteId = null,
       notas: d.notas,
     };
     if (hayGarantiaPorTrabajo) datos.garantia_dias = Math.max(0, Math.min(3650, Math.round(Number(d.garantia_dias) || 0)));
+    if (hayGarantiaDetalle) datos.garantia_detalle = datos.garantia_dias > 0 ? (String(d.garantia_detalle || '').trim().slice(0, 500) || null) : null;
     const boton = form.querySelector('button[type=submit]');
     boton.disabled = true; error.hidden = true;
 

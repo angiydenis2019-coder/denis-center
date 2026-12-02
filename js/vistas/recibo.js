@@ -120,7 +120,12 @@ export async function dibujarRecibo(d) {
   if (d.formas) { x.fillStyle = GRIS; x.font = `500 28px ${CUERPO}`; x.fillText(`Forma de pago: ${d.formas}`, M, y); y += 50; }
   if (d.garantia) {
     x.fillStyle = TEXTO; x.font = `600 30px ${CUERPO}`;
-    x.fillText(`Garantía: ${d.garantia}`, M, y); y += 60;
+    x.fillText(`Garantía: ${d.garantia}`, M, y); y += d.garantiaDetalle ? 46 : 60;
+    if (d.garantiaDetalle) {
+      x.fillStyle = GRIS; x.font = `500 28px ${CUERPO}`;
+      renglones(x, d.garantiaDetalle, ANCHO - M * 2).slice(0, 8).forEach((l) => { x.fillText(l, M, y); y += 40; });
+      y += 20;
+    }
   }
 
   // Pie
@@ -163,6 +168,8 @@ export async function vistaRecibo(app, id) {
     <form id="f-recibo" class="tarjeta" onsubmit="return false">
       <label for="concepto">Concepto <span class="ayuda">— lo que va a leer el cliente</span></label>
       <input id="concepto" name="concepto" value="${esc(conceptoInicial)}">
+      ${textoGarantia(t) ? `<label for="garantia-cubre">Qué cubre la garantía <span class="ayuda">— vacío = solo los días</span></label>
+      <textarea id="garantia-cubre" rows="2" maxlength="500" placeholder="Ej: cubre la mano de obra y el capacitor colocado">${esc(t.garantia_detalle || '')}</textarea>` : ''}
       <label class="fila" style="font-weight:500; cursor:pointer">
         <span>Mostrar DNI del cliente</span>
         <input type="checkbox" id="con-dni" style="width:22px;height:22px" ${cli?.dni ? 'checked' : 'disabled'}>
@@ -194,6 +201,7 @@ export async function vistaRecibo(app, id) {
     pagadoTodo: Number(t.saldo) <= 0,
     formas,
     garantia: textoGarantia(t),
+    garantiaDetalle: app.querySelector('#garantia-cubre')?.value.trim() || null,
     pie: n.pie_comprobante,
     contacto: [n.tecnico, n.telefono && `Tel. ${n.telefono}`, n.direccion].filter(Boolean).join('  ·  '),
   });
@@ -205,6 +213,7 @@ export async function vistaRecibo(app, id) {
   };
   concepto.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(redibujar, 300); });
   conDni.addEventListener('change', redibujar);
+  app.querySelector('#garantia-cubre')?.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(redibujar, 300); });
   await redibujar();
 
   const archivo = async () => {
