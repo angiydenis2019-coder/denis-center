@@ -56,7 +56,7 @@ export async function vistaTrabajoDetalle(app, id) {
 
     <div class="acciones-redondas">
       ${wa ? `<a class="accion-redonda wa" href="${esc(wa)}" target="_blank" rel="noopener"><span class="ico">${ic('chat', 26)}</span>${t.estado === 'realizado' ? 'WhatsApp' : 'Confirmar'}</a>` : ''}
-      ${linkMaps(direccionCliente, ubicacionCliente) ? `<a class="accion-redonda" href="${esc(linkMaps(direccionCliente, ubicacionCliente))}" target="_blank" rel="noopener"><span class="ico">${ic('mapa', 26)}</span>Cómo llegar</a>` : ''}
+      ${linkMaps(direccionCliente, ubicacionCliente) ? `<a class="accion-redonda" data-mod="domicilio" href="${esc(linkMaps(direccionCliente, ubicacionCliente))}" target="_blank" rel="noopener"><span class="ico">${ic('mapa', 26)}</span>Cómo llegar</a>` : ''}
       ${t.cliente_telefono ? `<a class="accion-redonda" href="tel:${esc(String(t.cliente_telefono).replace(/[^\d+]/g, ''))}"><span class="ico">${ic('telefono', 26)}</span>Llamar</a>` : ''}
       ${t.estado === 'realizado' ? `<a class="accion-redonda" href="#/recibo/${esc(t.id)}"><span class="ico">${ic('documento', 26)}</span>Comprobante</a>` : ''}
       <a class="accion-redonda" href="#/trabajo-editar/${esc(t.id)}"><span class="ico">${ic('editar', 26)}</span>Editar</a>

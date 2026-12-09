@@ -53,8 +53,8 @@ export function botonesRapidos({ nombre, telefono, direccion, ubicacion }) {
   return `
     <div class="rapidos">
       <div class="botones" style="margin-bottom:0">
-        ${telefono ? `<button class="btn secundario" type="button" data-voy aria-expanded="false">${ic('camino', 18)} Voy en camino</button>` : ''}
-        ${mapa ? `<a class="btn secundario" href="${esc(mapa)}" target="_blank" rel="noopener">${ic('mapa', 18)} Cómo llegar</a>` : ''}
+        ${telefono ? `<button class="btn secundario" type="button" data-voy data-mod="domicilio" aria-expanded="false">${ic('camino', 18)} Voy en camino</button>` : ''}
+        ${mapa ? `<a class="btn secundario" data-mod="domicilio" href="${esc(mapa)}" target="_blank" rel="noopener">${ic('mapa', 18)} Cómo llegar</a>` : ''}
       </div>
       ${telefono ? `<div class="tiempos" data-tiempos hidden>
         <span class="sub">Llego en aprox.:</span>

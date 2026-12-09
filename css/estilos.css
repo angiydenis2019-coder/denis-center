@@ -678,7 +678,8 @@ body.fiestas .fab::after { width: 34px; height: 27px; right: -10px; top: -15px; 
 /* ===== Rubros: módulos que algunos rubros no usan ===== */
 body.sin-equipos [data-mod~="equipos"],
 body.sin-clima [data-mod~="clima"],
-body.sin-garantia [data-mod~="garantia"] { display: none !important; }
+body.sin-garantia [data-mod~="garantia"],
+body.sin-domicilio [data-mod~="domicilio"] { display: none !important; }
 .etiqueta-estado.rubro { background: #e4eefb; color: #0b2e5c; }
 
 /* ===== Historia clínica (rubros de salud) ===== */

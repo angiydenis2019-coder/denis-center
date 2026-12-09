@@ -17,14 +17,14 @@ const SERVICIOS = {
 // modulos: equipos (equipos del cliente, taller), clima, garantia
 export const RUBROS = {
   tecnico:      { nombre: 'Técnico (refrigeración, electricidad…)', grupo: 'oficios', palabras: null, sin: [] },
-  odontologia:  { nombre: 'Odontología', grupo: 'salud', palabras: SALUD, sin: ['equipos', 'clima'] },
-  psicologia:   { nombre: 'Psicología', grupo: 'salud', palabras: SALUD, sin: ['equipos', 'clima', 'garantia'] },
-  kinesiologia: { nombre: 'Kinesiología', grupo: 'salud', palabras: SALUD, sin: ['equipos', 'clima', 'garantia'] },
-  medicina:     { nombre: 'Medicina', grupo: 'salud', palabras: SALUD, sin: ['equipos', 'clima', 'garantia'] },
-  nutricion:    { nombre: 'Nutrición', grupo: 'salud', palabras: SALUD, sin: ['equipos', 'clima', 'garantia'] },
-  peluqueria:   { nombre: 'Peluquería', grupo: 'estetica', palabras: SERVICIOS, sin: ['equipos', 'clima', 'garantia'] },
-  barberia:     { nombre: 'Barbería', grupo: 'estetica', palabras: SERVICIOS, sin: ['equipos', 'clima', 'garantia'] },
-  estetica:     { nombre: 'Estética', grupo: 'estetica', palabras: SERVICIOS, sin: ['equipos', 'clima', 'garantia'] },
+  odontologia:  { nombre: 'Odontología', grupo: 'salud', palabras: SALUD, sin: ['equipos', 'clima', 'domicilio'] },
+  psicologia:   { nombre: 'Psicología', grupo: 'salud', palabras: SALUD, sin: ['equipos', 'clima', 'garantia', 'domicilio'] },
+  kinesiologia: { nombre: 'Kinesiología', grupo: 'salud', palabras: SALUD, sin: ['equipos', 'clima', 'garantia', 'domicilio'] },
+  medicina:     { nombre: 'Medicina', grupo: 'salud', palabras: SALUD, sin: ['equipos', 'clima', 'garantia', 'domicilio'] },
+  nutricion:    { nombre: 'Nutrición', grupo: 'salud', palabras: SALUD, sin: ['equipos', 'clima', 'garantia', 'domicilio'] },
+  peluqueria:   { nombre: 'Peluquería', grupo: 'estetica', palabras: SERVICIOS, sin: ['equipos', 'clima', 'garantia', 'domicilio'] },
+  barberia:     { nombre: 'Barbería', grupo: 'estetica', palabras: SERVICIOS, sin: ['equipos', 'clima', 'garantia', 'domicilio'] },
+  estetica:     { nombre: 'Estética', grupo: 'estetica', palabras: SERVICIOS, sin: ['equipos', 'clima', 'garantia', 'domicilio'] },
   maquillaje:   { nombre: 'Maquillaje', grupo: 'estetica', palabras: SERVICIOS, sin: ['equipos', 'clima', 'garantia'] },
   unas:         { nombre: 'Uñas', grupo: 'estetica', palabras: SERVICIOS, sin: ['equipos', 'clima', 'garantia'] },
   masajes:      { nombre: 'Masajes', grupo: 'estetica', palabras: SERVICIOS, sin: ['equipos', 'clima', 'garantia'] },
@@ -79,7 +79,7 @@ export function aplicarRubro(contenedores) {
   const r = rubro();
   const d = datosRubro(r);
   document.body.dataset.rubro = r;
-  for (const m of ['equipos', 'clima', 'garantia']) document.body.classList.toggle('sin-' + m, d.sin.includes(m));
+  for (const m of ['equipos', 'clima', 'garantia', 'domicilio']) document.body.classList.toggle('sin-' + m, d.sin.includes(m));
   observador?.disconnect(); observador = null;
   if (!d.palabras) return;
   patron = new RegExp(`(?<![\\p{L}])(${Object.keys(d.palabras).join('|')})(?![\\p{L}])`, 'gu');
