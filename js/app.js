@@ -23,6 +23,7 @@ import { iniciarSincronizacion, prepararSalida, pedirSincronizacion } from './si
 import { esc } from './util.js';
 import { siguienteTema, temaActual, aplicarTema } from './tema.js';
 import { aplicarFiestas } from './fiestas.js';
+import { aplicarRubro } from './rubros.js';
 import { vistaTarjetaFiestas } from './vistas/tarjeta-fiestas.js';
 import { iniciarDictado } from './dictado.js';
 import { vistaPapelera } from './vistas/papelera.js';
@@ -120,6 +121,7 @@ async function navegar() {
     return vistaTerminos(app);
   }
   if (!sesion) {
+    aplicarRubro([]);
     nav.hidden = true; btnSalir.hidden = true; btnTema.hidden = true; fab.hidden = true;
     document.body.classList.remove('con-fab');
     return vistaLogin(app);
@@ -128,6 +130,7 @@ async function navegar() {
   if (!negocioCargado) negocioCargado = cargarNegocio().catch(() => ({ ok: false }));
   await negocioCargado;
   pintarMarca();
+  aplicarRubro([app, nav, document.querySelector('.pie-dc'), fab]);
 
   // Cuenta suspendida, términos sin aceptar o contraseña provisoria sin cambiar
   const yo = miPerfil();

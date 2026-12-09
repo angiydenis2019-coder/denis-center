@@ -674,3 +674,9 @@ body.fiestas .marca::before, body.fiestas .fab::after { content: ''; position: a
 body.fiestas .marca::before { width: 32px; height: 26px; left: 12px; top: -12px; transform: rotate(18deg); z-index: 1; }
 body.fiestas .fab { overflow: visible; }
 body.fiestas .fab::after { width: 34px; height: 27px; right: -10px; top: -15px; transform: rotate(20deg); }
+
+/* ===== Rubros: módulos que algunos rubros no usan ===== */
+body.sin-equipos [data-mod~="equipos"],
+body.sin-clima [data-mod~="clima"],
+body.sin-garantia [data-mod~="garantia"] { display: none !important; }
+.etiqueta-estado.rubro { background: #e4eefb; color: #0b2e5c; }

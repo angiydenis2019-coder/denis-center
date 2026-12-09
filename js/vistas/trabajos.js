@@ -4,6 +4,7 @@ import { sb, usuarioActual } from '../supabase.js';
 import { montarFotos } from '../fotos.js';
 import { botonesRapidos, activarRapidos, linkMaps } from '../rapidos.js';
 import { cargarPrecios, datalistRepuestos, precioDe } from './precios.js';
+import { tiene, esSalud } from '../rubros.js';
 import { negocio, tieneAlias, mensajeAlias, activarCopiarAlias, datosTransferencia } from '../negocio.js';
 import {
   esc, pesos, fecha, fechaHora, nombreCompleto, datosFormulario, descEquipo, linkWhatsApp,
@@ -237,9 +238,11 @@ export async function vistaTrabajoFormulario(app, { id = null, clienteId = null,
       </select>
       ${id ? '' : '<p class="ayuda"><a href="#/cliente-nuevo">+ Cliente nuevo</a></p>'}
 
+      <div data-mod="equipos">
       <label for="equipo_id">Equipo</label>
       <select id="equipo_id" name="equipo_id"></select>
       <p class="ayuda" id="link-equipo"></p>
+      </div>
 
       <label>¿Qué querés registrar?</label>
       <div class="opciones">
@@ -269,15 +272,15 @@ export async function vistaTrabajoFormulario(app, { id = null, clienteId = null,
         <textarea id="trabajo_realizado" name="trabajo_realizado" placeholder="Ej: cambio de capacitor y carga de gas">${v('trabajo_realizado')}</textarea>
         <label for="mano_obra">Mano de obra ($)</label>
         <input id="mano_obra" name="mano_obra" type="number" min="0" step="any" value="${Number(t.mano_obra) || ''}">
-        <div id="campo-garantia" hidden>
+        <div id="campo-garantia" data-mod="garantia" hidden>
           <label for="garantia_dias">Garantía (días) <span class="ayuda">— 0 = sin garantía</span></label>
           <input id="garantia_dias" name="garantia_dias" type="number" min="0" max="3650" step="1" inputmode="numeric" value="${diasGarantia(t)}">
           <div class="chips-garantia">${[[0, 'Sin garantía'], [30, '30'], [60, '60'], [90, '90'], [180, '6 meses'], [365, '1 año']]
             .map(([d, txt]) => `<button type="button" class="chip" data-dias="${d}">${txt}</button>`).join('')}</div>
           <div id="campo-garantia-detalle" hidden>
             <label for="garantia_detalle">Qué cubre la garantía <span class="ayuda">— sale en el comprobante del cliente</span></label>
-            <textarea id="garantia_detalle" name="garantia_detalle" rows="3" maxlength="500" placeholder="Ej: cubre la mano de obra y el capacitor colocado. No cubre golpes ni cortes de luz.">${v('garantia_detalle')}</textarea>
-            <div class="chips-garantia">${['Mano de obra', 'Repuestos colocados', 'No cubre golpes ni mal uso', 'No cubre cortes o subidas de tensión']
+            <textarea id="garantia_detalle" name="garantia_detalle" rows="3" maxlength="500" placeholder="${esSalud() ? 'Ej: cubre la prótesis colocada. Sujeta a controles cada 6 meses. No cubre golpes ni mal uso.' : 'Ej: cubre la mano de obra y el capacitor colocado. No cubre golpes ni cortes de luz.'}">${v('garantia_detalle')}</textarea>
+            <div class="chips-garantia">${(esSalud() ? ['La prótesis colocada', 'Las restauraciones realizadas', 'Sujeta a controles periódicos', 'No cubre golpes ni mal uso'] : ['Mano de obra', 'Repuestos colocados', 'No cubre golpes ni mal uso', 'No cubre cortes o subidas de tensión'])
               .map((x) => `<button type="button" class="chip" data-cubre="${x}">+ ${x}</button>`).join('')}</div>
           </div>
         </div>
@@ -416,7 +419,7 @@ export async function vistaTrabajoFormulario(app, { id = null, clienteId = null,
     campoDetalle.querySelectorAll('[data-cubre]').forEach((c) => c.addEventListener('click', () => {
       const area = form.garantia_detalle, x = c.dataset.cubre;
       let txt = area.value.trim();
-      if (/^No cubre/.test(x)) {
+      if (/^(No cubre|Sujeta)/.test(x)) {
         if (!txt.includes(x)) txt = txt ? `${txt.replace(/[.\s]*$/, '')}. ${x}.` : `${x}.`;
       } else {
         const m = txt.match(/^Cubre ([^.]*)\./);
@@ -442,7 +445,7 @@ export async function vistaTrabajoFormulario(app, { id = null, clienteId = null,
       mano_obra: Number(d.mano_obra) || 0,
       notas: d.notas,
     };
-    if (hayGarantiaPorTrabajo) datos.garantia_dias = Math.max(0, Math.min(3650, Math.round(Number(d.garantia_dias) || 0)));
+    if (hayGarantiaPorTrabajo) datos.garantia_dias = tiene('garantia') ? Math.max(0, Math.min(3650, Math.round(Number(d.garantia_dias) || 0))) : 0;
     if (hayGarantiaDetalle) datos.garantia_detalle = datos.garantia_dias > 0 ? (String(d.garantia_detalle || '').trim().slice(0, 500) || null) : null;
     const boton = form.querySelector('button[type=submit]');
     boton.disabled = true; error.hidden = true;

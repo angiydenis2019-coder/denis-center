@@ -4,6 +4,7 @@ import { montarRecordatorios } from '../recordatorios.js';
 import { montarPresupuestosInicio } from './presupuestos.js';
 import { cargarNegocio } from '../negocio.js';
 import { montarClima } from '../clima.js';
+import { tiene } from '../rubros.js';
 import { esc, pesos, fechaHora, fecha, etiquetaCobro } from '../util.js';
 import { ic } from '../iconos.js';
 import { fiestasActivas, saludoFiestas, cuentaFiestas, decorarHero } from '../fiestas.js';
@@ -41,8 +42,8 @@ export async function vistaInicio(app) {
       <p class="fecha-hoy">${esc(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^\w/, (c) => c.toUpperCase()))}</p>
       <h1>${fiestas ? esc(saludoFiestas(perfil.nombre)) : `Hola, ${esc(perfil.nombre)}`}</h1>
       ${fiestas && cuentaFiestas() ? `<p class="chip-fiestas">${ic('arbol', 16)} <span>${cuentaFiestas()}</span></p>` : ''}
-      <div id="clima"></div>
-      <input class="buscador" id="buscar-inicio" type="search" placeholder="Buscar cliente, DNI, teléfono o equipo" autocomplete="off" aria-label="Buscar cliente">
+      <div id="clima" data-mod="clima"></div>
+      <input class="buscador" id="buscar-inicio" type="search" placeholder="Buscar cliente, DNI, teléfono${tiene('equipos') ? ' o equipo' : ''}" autocomplete="off" aria-label="Buscar cliente">
     </div>
     <div id="resultados" hidden></div>
     <div id="tablero">
@@ -93,7 +94,7 @@ export async function vistaInicio(app) {
     </div>
   `;
   decorarHero(app.querySelector('.hero'));
-  montarClima(app.querySelector('#clima'));
+  if (tiene('clima')) montarClima(app.querySelector('#clima'));
   cargarNegocio().catch(() => {}).finally(() => montarRecordatorios(app.querySelector('#recordatorios')));
   montarPresupuestosInicio(app.querySelector('#presupuestos-ini')).catch(() => {});
 

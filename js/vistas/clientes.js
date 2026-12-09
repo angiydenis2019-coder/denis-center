@@ -109,15 +109,15 @@ export async function vistaClienteFicha(app, id) {
     <div class="botones acciones-cli">
       <a class="btn" href="#/trabajo-nuevo/${esc(c.id)}">${ic('mas', 18)} Trabajo / turno</a>
       <a class="btn secundario" href="#/presupuesto-nuevo/${esc(c.id)}">${ic('documento', 18)} Presupuesto</a>
-      <a class="btn secundario" href="#/equipo-nuevo/${esc(c.id)}">${ic('mas', 18)} Equipo</a>
+      <a class="btn secundario" data-mod="equipos" href="#/equipo-nuevo/${esc(c.id)}">${ic('mas', 18)} Equipo</a>
     </div>
 
-    <h2>Equipos</h2>
+    <div data-mod="equipos"><h2>Equipos</h2>
     ${equipos.data.length ? equipos.data.map((e) => `
       <a class="tarjeta" href="#/equipo/${esc(e.id)}">
         <div class="titulo">${esc(descEquipo(e))}</div>
         <div class="sub">${esc([e.ubicacion, e.numero_serie && 'N° serie ' + e.numero_serie].filter(Boolean).join(' · '))}</div>
-      </a>`).join('') : '<p class="vacio">Sin equipos cargados.</p>'}
+      </a>`).join('') : '<p class="vacio">Sin equipos cargados.</p>'}</div>
 
     <h2>Historial de trabajos</h2>
     ${trabajos.data.length ? trabajos.data.map(tarjetaTrabajo).join('') : '<p class="vacio">Sin trabajos todavía.</p>'}

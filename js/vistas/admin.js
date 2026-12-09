@@ -5,9 +5,23 @@ import { sb } from '../supabase.js';
 import { ic } from '../iconos.js';
 import { esc, fecha, fechaHora, linkWhatsApp, mensajeError } from '../util.js';
 import { CONTACTO_EMAIL } from '../terminos.js';
+import { RUBROS, nombreRubro } from '../rubros.js';
 import { estadoAvisos, activarAvisos, desactivarAvisos, probarAviso } from '../avisos.js';
 
 const linkApp = () => location.origin + location.pathname;
+
+// Lista desplegable de rubros, agrupada
+const GRUPOS = { oficios: 'Oficios', salud: 'Salud', estetica: 'Estética y bienestar', otros: 'Otros' };
+function selectRubro(nombre, valor = 'tecnico', id = '') {
+  return `<select name="${nombre}"${id ? ` id="${id}"` : ''}>${Object.entries(GRUPOS).map(([g, titulo]) =>
+    `<optgroup label="${titulo}">${Object.entries(RUBROS).filter(([, d]) => d.grupo === g)
+      .map(([k, d]) => `<option value="${k}" ${k === valor ? 'selected' : ''}>${esc(d.nombre)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+}
+async function ponerRubro(negocioId, rubro) {
+  if (!rubro || rubro === 'tecnico') return null;
+  const { error } = await sb.rpc('admin_set_rubro', { p_negocio: negocioId, p_rubro: rubro });
+  return error;
+}
 
 function mensajeBienvenida({ nombre, email, clave }) {
   return `Hola ${nombre || ''}, ya tenés tu cuenta en *DC*, la app para registrar tus trabajos, clientes, turnos y garantías.\n\n`
@@ -102,6 +116,8 @@ export async function vistaAdmin(app) {
         <input id="nt-localidad" name="localidad" autocomplete="off" placeholder="ej: Clorinda">
         <label for="nt-negocio">Nombre del negocio <span class="ayuda">— opcional, después lo puede cambiar él</span></label>
         <input id="nt-negocio" name="negocio" placeholder="ej: Frío Total">
+        <label for="nt-rubro">Rubro</label>
+        ${selectRubro('rubro', 'tecnico', 'nt-rubro')}
         <label for="nt-email">Correo <span class="ayuda">— con el que va a entrar</span></label>
         <input id="nt-email" name="email" type="email" required autocapitalize="none" autocomplete="off">
         <label for="nt-tel">Celular <span class="ayuda">— para mandarle los datos por WhatsApp</span></label>
@@ -136,6 +152,8 @@ export async function vistaAdmin(app) {
     try {
       const r = await llamar(datos);
       const { error: eDatos } = await sb.rpc('admin_set_datos', { p_negocio: r.negocio_id, p_apellido: apellido, p_nombre: nombre, p_localidad: localidad });
+      const eRubro = await ponerRubro(r.negocio_id, f.rubro.value);
+      if (eRubro) alert('La cuenta se creó, pero no se pudo guardar el rubro: ' + mensajeError(eRubro) + '\nCambialo desde "Editar datos".');
       zona.innerHTML = tarjetaClave({ titulo: `Cuenta creada para ${apellido}, ${nombre}`, nombre, email: r.email, clave: r.clave, telefono: datos.telefono })
         + (eDatos ? `<p class="error">La cuenta se creó, pero no se guardaron apellido y localidad: falta ejecutar sql/10_datos_tecnico.sql en Supabase.</p>` : '');
       activarCopiar(zona);
@@ -291,6 +309,7 @@ async function pintarInvitaciones(app, zona) {
         <div class="sub">${esc(i.localidad || '')}${i.negocio ? ' · ' + esc(i.negocio) : ''}</div>
         <div class="sub">${esc(i.email)} · ${esc(i.telefono)}</div>
         <div class="sub">Completó el ${fechaHora(i.completada_en)} · Aceptó términos v${esc(i.terminos_version || '-')}</div>
+        <label class="sub" style="display:block;margin-top:6px">Rubro ${selectRubro('rubro')}</label>
         <div class="acciones">
           <button class="btn" type="button" data-accion="aprobar">${ic('check', 16)} Aprobar y crear cuenta</button>
           <button class="btn-peligro" type="button" data-accion="rechazar">Rechazar</button>
@@ -325,6 +344,7 @@ async function pintarInvitaciones(app, zona) {
           negocio: inv.negocio || `${inv.apellido} ${inv.nombre}`, email: inv.email, telefono: inv.telefono,
         });
         await sb.rpc('admin_set_datos', { p_negocio: r.negocio_id, p_apellido: inv.apellido, p_nombre: inv.nombre, p_localidad: inv.localidad || '' });
+        await ponerRubro(r.negocio_id, fila.querySelector('select[name=rubro]').value);
         await resolver(inv.id, 'aprobada', r.negocio_id);
         zona.innerHTML = tarjetaClave({ titulo: `Cuenta creada para ${inv.apellido}, ${inv.nombre}`, nombre: inv.nombre, email: r.email, clave: r.clave, telefono: inv.telefono });
         activarCopiar(zona);
@@ -364,6 +384,7 @@ async function pintarLista(app, zona) {
         ${n.es_mio ? '<span class="etiqueta-estado">Vos</span>' : ''}
         ${!n.activo ? '<span class="etiqueta-estado suspendido">Suspendida</span>' : (n.es_mio ? '' : '<span class="etiqueta-estado">Activa</span>')}
         ${n.debe_cambiar_clave ? '<span class="etiqueta-estado provisoria">Clave provisoria</span>' : ''}
+        ${n.rubro ? `<span class="etiqueta-estado rubro">${esc(nombreRubro(n.rubro).replace(/ \(.*\)$/, ''))}</span>` : ''}
       </div>
       <div class="sub">${n.apellido ? `<b>${esc(n.apellido)}${n.nombre_tecnico ? ', ' + esc(n.nombre_tecnico) : ''}</b>` : esc(n.tecnico || '')}${n.localidad ? ' · ' + esc(n.localidad) : ''}${n.email ? ' · ' + esc(n.email) : ''}</div>
       <div class="sub">${Number(n.clientes)} clientes · ${Number(n.trabajos)} trabajos · ${Number(n.presupuestos)} presupuestos · ${Number(n.fotos)} fotos</div>
@@ -382,6 +403,7 @@ async function pintarLista(app, zona) {
           <label>Apellido<input name="apellido" value="${esc(n.apellido || '')}" autocapitalize="words"></label>
           <label>Nombre<input name="nombre" value="${esc(n.nombre_tecnico || '')}" autocapitalize="words"></label>
           <label>Localidad<input name="localidad" value="${esc(n.localidad || '')}"></label>
+          ${n.rubro ? `<label>Rubro ${selectRubro('rubro', n.rubro)}</label>` : ''}
           <div class="botones"><button class="btn" type="submit">Guardar</button></div>
         </form>
       </details>` : ''}`}
@@ -411,6 +433,12 @@ async function pintarLista(app, zona) {
       const fd = ev.currentTarget;
       const { error } = await sb.rpc('admin_set_datos', { p_negocio: id, p_apellido: fd.apellido.value, p_nombre: fd.nombre.value, p_localidad: fd.localidad.value });
       if (error) return avisar(mensajeError(error), true);
+      const actual = data.find((x) => x.id === id)?.rubro;
+      if (fd.rubro && fd.rubro.value !== actual) {
+        if (!confirm(`¿Cambiar el rubro de ${nombre} a "${nombreRubro(fd.rubro.value)}"?\n\nSus datos no se borran; cambian las palabras y las secciones que ve.`)) return;
+        const { error: e2 } = await sb.rpc('admin_set_rubro', { p_negocio: id, p_rubro: fd.rubro.value });
+        if (e2) return avisar(mensajeError(e2), true);
+      }
       await pintarLista(app, zona);
       avisar(`✔ Datos de ${nombre} guardados`, false);
     });
