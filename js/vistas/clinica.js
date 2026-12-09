@@ -9,6 +9,7 @@ import { esc, fecha, fechaHora, nombreCompleto, mensajeError, aInputFecha, deInp
 import { negocio } from '../negocio.js';
 import { padFirma } from './taller.js';
 import { rubro } from '../rubros.js';
+import { vigentes, ESTADOS, nombreCara } from './odontograma.js';
 
 export const VERSION_CONSENTIMIENTO = '1.0';
 
@@ -40,10 +41,12 @@ const edad = (f) => {
 export async function vistaHistoria(app, clienteId) {
   if (!navigator.onLine) return sinSenal(app);
   const c = await cargarPaciente(clienteId);
-  const [ant, evo, con] = await Promise.all([
+  const odonto = rubro() === 'odontologia';
+  const [ant, evo, con, odo] = await Promise.all([
     sb.from('salud_antecedentes').select('*').eq('cliente_id', clienteId).maybeSingle(),
     sb.from('salud_evoluciones').select('*').eq('cliente_id', clienteId).order('fecha', { ascending: false }),
     sb.from('salud_consentimientos').select('id, tipo, version, firmado_en, aclaracion').eq('cliente_id', clienteId).order('firmado_en', { ascending: false }),
+    odonto ? sb.from('salud_odontograma').select('*').eq('cliente_id', clienteId).order('creado_en', { ascending: true }) : Promise.resolve({ data: [] }),
   ]);
   const err = ant.error || evo.error || con.error;
   if (err) {
@@ -58,6 +61,8 @@ export async function vistaHistoria(app, clienteId) {
   const principales = evoluciones.filter((e) => !e.corrige_id);
   const correcciones = (id) => evoluciones.filter((e) => e.corrige_id === id).sort((x, y) => x.creado_en.localeCompare(y.creado_en));
   const anios = edad(c.fecha_nacimiento);
+  const marcasOdo = vigentes(odo.data || []);
+  const aRealizar = marcasOdo.filter((m) => m.tipo === 'realizar').length;
 
   app.innerHTML = `
     <p class="miga"><a href="#/cliente/${esc(c.id)}">← ${esc(nombreCompleto(c))}</a></p>
@@ -75,6 +80,8 @@ export async function vistaHistoria(app, clienteId) {
       : `<a class="tarjeta banner aviso-consent" href="#/consentimiento/${esc(c.id)}">${ic('escudo', 18)} <b>Falta el consentimiento firmado</b> para guardar sus datos de salud. Tocá acá para que lo firme. <span>›</span></a>`}
 
     ${a.alergias ? `<div class="tarjeta alerta-alergia">${ic('alerta', 18)} <b>Alergias:</b> ${esc(a.alergias)}</div>` : ''}
+
+    ${odonto ? `<a class="tarjeta enlace-clinica" href="#/odontograma/${esc(c.id)}"><span class="ico">${ic('check', 24)}</span><span><b>Odontograma</b><span class="sub">${marcasOdo.length ? `${marcasOdo.length} marca${marcasOdo.length === 1 ? '' : 's'}${aRealizar ? ` · ${aRealizar} a realizar` : ''}` : 'Sin marcas todavía'}</span></span><span>›</span></a>` : ''}
 
     <h2>Antecedentes</h2>
     <div class="tarjeta" id="caja-ant">
@@ -197,7 +204,7 @@ export async function vistaHistoria(app, clienteId) {
     const m = app.querySelector('#msg-copia');
     const b = e.currentTarget; b.disabled = true;
     try {
-      await pdfHistoria({ c, a: ant.data, evoluciones, consentimientos, correcciones, principales });
+      await pdfHistoria({ c, a: ant.data, evoluciones, consentimientos, correcciones, principales, marcasOdo: odonto ? marcasOdo : null });
       anotar(clienteId, 'copia');
     } catch (err) {
       console.error(err);
@@ -207,7 +214,7 @@ export async function vistaHistoria(app, clienteId) {
   });
 }
 
-async function pdfHistoria({ c, a, consentimientos, correcciones, principales }) {
+async function pdfHistoria({ c, a, consentimientos, correcciones, principales, marcasOdo }) {
   const n = negocio();
   const { jsPDF } = await import('https://esm.sh/jspdf@2.5.1');
   const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -232,6 +239,14 @@ async function pdfHistoria({ c, a, consentimientos, correcciones, principales })
   if (a) {
     for (const [t, v] of [['Alergias', a.alergias], ['Medicación', a.medicacion], ['Enfermedades y antecedentes', a.enfermedades], ['Otros', a.otros]]) linea(`${t}: ${v || '—'}`);
   } else linea('Sin antecedentes cargados.');
+  if (marcasOdo) {
+    y += 4;
+    linea('Odontograma', { negrita: true, tam: 12 });
+    if (!marcasOdo.length) linea('Sin marcas.');
+    for (const m of [...marcasOdo].sort((x, z) => x.pieza - z.pieza)) {
+      linea(`Pieza ${m.pieza}: ${ESTADOS[m.estado]?.nombre || m.estado}${m.cara ? ' (' + nombreCara(m.pieza, m.cara) + ')' : ''} — ${m.tipo === 'realizar' ? 'a realizar' : 'existente'}${m.nota ? ' — ' + m.nota : ''}`);
+    }
+  }
   y += 4;
   linea('Evoluciones', { negrita: true, tam: 12 });
   if (!principales.length) linea('Sin evoluciones.');

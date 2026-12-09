@@ -695,3 +695,19 @@ a.tarjeta.enlace-clinica { display: flex; align-items: center; gap: 12px; text-d
 [data-tema="oscura"] .alerta-alergia { background: #3a1616; color: #ffd0d0; border-color: #6b2a2a; }
 [data-tema="oscura"] .correccion { background: #3a2e10; color: #ffe7a8; }
 [data-tema="oscura"] .enlace-clinica .ico { background: #1d3557; color: #cfe2ff; }
+
+/* ===== Odontograma ===== */
+.odonto-caja { padding: 10px 6px; overflow-x: auto; }
+.odonto-svg { width: 100%; min-width: 340px; height: auto; display: block; }
+.pieza-svg { cursor: pointer; }
+.pieza-svg.sel polygon { stroke: #f5a623; stroke-width: 2.5; }
+.leyenda-odonto { display: flex; gap: 16px; justify-content: center; margin: 8px 0 0; font-size: .9rem; }
+.leyenda-odonto i, .tipo-odonto i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+.punto-tipo { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.pieza-grande { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.pieza-grande svg polygon { cursor: pointer; }
+.caras-botones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+.caras-botones button { border: 1px solid var(--borde); background: var(--fondo-tarjeta, #fff); border-radius: 10px; padding: 8px 4px; font: inherit; font-size: .9rem; color: inherit; text-align: center; }
+.caras-botones button.activo { background: #fff2dc; border-color: #f5a623; font-weight: 700; }
+.estados-odonto { flex-wrap: wrap; margin: 6px 0 10px; }
+.tipo-odonto { display: flex; width: max-content; margin-bottom: 6px; }
