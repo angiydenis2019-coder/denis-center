@@ -23,7 +23,8 @@ import { iniciarSincronizacion, prepararSalida, pedirSincronizacion } from './si
 import { esc } from './util.js';
 import { siguienteTema, temaActual, aplicarTema } from './tema.js';
 import { aplicarFiestas } from './fiestas.js';
-import { aplicarRubro } from './rubros.js';
+import { aplicarRubro, esSalud } from './rubros.js';
+import { vistaHistoria, vistaConsentimiento } from './vistas/clinica.js';
 import { vistaTarjetaFiestas } from './vistas/tarjeta-fiestas.js';
 import { iniciarDictado } from './dictado.js';
 import { vistaPapelera } from './vistas/papelera.js';
@@ -77,6 +78,8 @@ const rutas = {
   'consultas':      (id) => vistaConsultasAdmin(app, id),
   'taller':         () => vistaTaller(app),
   'tarjeta-fiestas': () => vistaTarjetaFiestas(app),
+  'clinica':        (id) => vistaHistoria(app, id),
+  'consentimiento': (id) => vistaConsentimiento(app, id),
   'taller-condiciones': () => vistaTallerCondiciones(app),
   'recepcion-nueva': (clienteId) => vistaRecepcionNueva(app, clienteId),
   'recepcion':      (id, extra) => (extra === 'comprobante' ? vistaRecepcionComprobante(app, id) : vistaRecepcion(app, id, extra)),
@@ -148,9 +151,10 @@ async function navegar() {
   const [nombre, id, extra] = location.hash.replace(/^#\//, '').split('/');
   let ruta = rutas[nombre] ? nombre : 'inicio';
   if ((ruta === 'admin' || ruta === 'consultas') && !esSuperadmin()) ruta = 'inicio';
+  if ((ruta === 'clinica' || ruta === 'consentimiento') && !esSalud()) ruta = 'inicio';
   nav.querySelectorAll('a').forEach((a) => {
     const r = a.dataset.ruta;
-    a.classList.toggle('activo', r === ruta || (r === 'clientes' && /^(cliente|equipo|trabajo|recibo)/.test(ruta)) || (r === 'gestion' && /^(presupuesto|precios|resumen|papelera|taller|recepcion)/.test(ruta)) || (r === 'ajustes' && /^(admin|cambiar-clave|terminos)/.test(ruta)));
+    a.classList.toggle('activo', r === ruta || (r === 'clientes' && /^(cliente|equipo|trabajo|recibo|clinica|consentimiento)/.test(ruta)) || (r === 'gestion' && /^(presupuesto|precios|resumen|papelera|taller|recepcion)/.test(ruta)) || (r === 'ajustes' && /^(admin|cambiar-clave|terminos)/.test(ruta)));
   });
 
   fab.hidden = !['inicio', 'agenda', 'clientes', 'cliente', 'equipo'].includes(ruta);

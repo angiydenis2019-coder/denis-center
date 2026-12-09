@@ -1,6 +1,7 @@
 import { modoFiestas, conNieve, conLuces, guardarFiestas } from '../fiestas.js';
 import { ic } from '../iconos.js';
 import { sb, usuarioActual } from '../supabase.js';
+import { esSalud } from '../rubros.js';
 import { negocio, cargarNegocio, guardarNegocio, esMultinegocio, esSuperadmin, logoNegocio } from '../negocio.js';
 import { estadoSync, pedirSincronizacion } from '../sincronizar.js';
 import { TEMAS, temaActual, aplicarTema } from '../tema.js';
@@ -59,6 +60,8 @@ export async function vistaAjustes(app) {
       <input id="ng-nombre" name="nombre" required value="${esc(n.nombre)}">
       <label for="ng-tecnico">Técnico / responsable</label>
       <input id="ng-tecnico" name="tecnico" required value="${esc(n.tecnico)}">
+      ${esSalud() ? `<label for="ng-matricula">Matrícula <span class="ayuda">— sale en el consentimiento y en la copia de la historia clínica</span></label>
+      <input id="ng-matricula" name="matricula" value="${esc(n.matricula || '')}" placeholder="ej: MP 1234">` : ''}
       <label for="ng-telefono">Teléfono del negocio</label>
       <input id="ng-telefono" name="telefono" type="tel" value="${esc(n.telefono)}">
       <label for="ng-direccion">Dirección / localidad</label>

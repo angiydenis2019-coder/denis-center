@@ -680,3 +680,18 @@ body.sin-equipos [data-mod~="equipos"],
 body.sin-clima [data-mod~="clima"],
 body.sin-garantia [data-mod~="garantia"] { display: none !important; }
 .etiqueta-estado.rubro { background: #e4eefb; color: #0b2e5c; }
+
+/* ===== Historia clínica (rubros de salud) ===== */
+a.tarjeta.enlace-clinica { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; border: 1.5px solid var(--acento, #1f7be6); }
+.enlace-clinica .ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #e4eefb; color: #0b2e5c; flex: none; }
+.enlace-clinica > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.alerta-alergia { background: #fdecec; color: #9b1c1c; border: 1px solid #f3c2c2; display: flex; gap: 8px; align-items: flex-start; }
+.aviso-consent { background: #fff2dc !important; color: #6b4100 !important; }
+.evolucion .fila { justify-content: flex-start; gap: 10px; flex-wrap: wrap; }
+.texto-evo { white-space: pre-wrap; margin: 8px 0 4px; }
+.correccion { border-left: 3px solid #e0a100; background: #fff8e6; padding: 6px 10px; border-radius: 8px; margin: 6px 0; font-size: .95rem; white-space: pre-wrap; color: #4a3500; }
+.evolucion details.corregir summary { color: var(--gris); font-size: .9rem; cursor: pointer; margin-top: 6px; }
+.texto-legal { white-space: pre-wrap; font-size: .92rem; line-height: 1.45; max-height: 52vh; overflow: auto; background: var(--fondo-suave, #f6f9fd); border: 1px solid var(--borde); border-radius: 12px; padding: 12px; }
+[data-tema="oscura"] .alerta-alergia { background: #3a1616; color: #ffd0d0; border-color: #6b2a2a; }
+[data-tema="oscura"] .correccion { background: #3a2e10; color: #ffe7a8; }
+[data-tema="oscura"] .enlace-clinica .ico { background: #1d3557; color: #cfe2ff; }

@@ -272,7 +272,7 @@ export async function vistaRecepcionNueva(app, clienteId) {
 }
 
 // Recuadro para firmar con el dedo
-function padFirma(canvas) {
+export function padFirma(canvas) {
   const ctx = canvas.getContext('2d');
   let trazos = 0, dibujando = false, ult = null;
   const ajustar = () => {

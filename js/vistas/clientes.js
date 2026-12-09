@@ -8,6 +8,7 @@ import { tarjetaTrabajo } from './equipos.js';
 import { botonesRapidos, activarRapidos, extraerUbicacion, ubicacionActual, linkMaps } from '../rapidos.js';
 import { montarPresupuestosCliente } from './presupuestos.js';
 import { cargarIndice, filtrar, tarjetaCliente } from '../buscar.js';
+import { esSalud } from '../rubros.js';
 
 // ---------------------------------------------------------------------
 // LISTA DE CLIENTES con buscador
@@ -106,6 +107,7 @@ export async function vistaClienteFicha(app, id) {
       <button class="btn secundario" type="button" data-copiar-alias>${ic('copiar', 18)} Copiar alias</button>
     </div>` : ''}
     <div id="rapidos-cli">${botonesRapidos({ nombre: c.nombre, telefono: c.telefono, direccion: c.direccion, ubicacion: c.ubicacion })}</div>
+    ${esSalud() ? `<a class="tarjeta enlace-clinica" href="#/clinica/${esc(c.id)}"><span class="ico">${ic('documento', 24)}</span><span><b>Historia clínica</b><span class="sub">Antecedentes, evoluciones y consentimiento${c.obra_social ? ' · ' + esc(c.obra_social) : ''}</span></span><span>›</span></a>` : ''}
     <div class="botones acciones-cli">
       <a class="btn" href="#/trabajo-nuevo/${esc(c.id)}">${ic('mas', 18)} Trabajo / turno</a>
       <a class="btn secundario" href="#/presupuesto-nuevo/${esc(c.id)}">${ic('documento', 18)} Presupuesto</a>
@@ -163,6 +165,15 @@ export async function vistaClienteFormulario(app, id, compartido = false) {
       <input id="apellido" name="apellido" value="${v('apellido')}" autocapitalize="words">
       <label for="dni">DNI</label>
       <input id="dni" name="dni" inputmode="numeric" pattern="[0-9.]*" value="${v('dni')}">
+      ${esSalud() ? `<label for="fecha_nacimiento">Fecha de nacimiento</label>
+      <input id="fecha_nacimiento" name="fecha_nacimiento" type="date" value="${v('fecha_nacimiento')}">
+      <div class="dos-col">
+        <div><label for="obra_social">Obra social / prepaga</label>
+          <input id="obra_social" name="obra_social" value="${v('obra_social')}" placeholder="ej: IOSFA, PAMI, particular" list="lista-os" autocomplete="off"></div>
+        <div><label for="nro_afiliado">N° de afiliado</label>
+          <input id="nro_afiliado" name="nro_afiliado" value="${v('nro_afiliado')}" autocomplete="off" data-sin-dictado></div>
+      </div>
+      <datalist id="lista-os">${['Particular', 'PAMI', 'IOSFA', 'IASEP', 'OSDE', 'Swiss Medical', 'Galeno', 'OSECAC', 'OSPRERA', 'Sancor Salud', 'Medifé'].map((o) => `<option value="${o}">`).join('')}</datalist>` : ''}
       <label for="telefono">Teléfono <span class="ayuda">— código de área + número, sin 0 ni 15 (ej: 3704 123456)</span></label>
       <input id="telefono" name="telefono" type="tel" value="${v('telefono')}">
       <p id="tel-duplicado" class="aviso-dup" hidden></p>
