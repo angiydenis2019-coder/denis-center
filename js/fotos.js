@@ -1,4 +1,5 @@
 import { ic } from './iconos.js';
+import { esSalud } from './rubros.js';
 // Fotos: comprimir en el celular, subir a Supabase Storage y mostrar en galería
 import { sb } from './supabase.js';
 import { esc, mensajeError } from './util.js';
@@ -66,7 +67,7 @@ export async function montarFotos(contenedor, { trabajoId = null, equipoId = nul
   contenedor.innerHTML = `
     <div class="fotos-acciones">
       <select class="foto-etiqueta" aria-label="Tipo de foto">
-        ${Object.entries(ETIQUETAS_FOTO).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}
+        ${Object.entries(ETIQUETAS_FOTO).filter(([k]) => !esSalud() || ['antes', 'despues', 'otra'].includes(k)).map(([k, v]) => `<option value="${k}">${esSalud() && k === 'otra' ? 'Radiografía / otra' : v}</option>`).join('')}
       </select>
       <label class="btn">${ic('camara')} Cámara<input type="file" accept="image/*" capture="environment" hidden></label>
       <label class="btn secundario">${ic('galeria')} Galería<input type="file" accept="image/*" multiple hidden></label>

@@ -4,7 +4,7 @@ import { sb, usuarioActual } from '../supabase.js';
 import { montarFotos } from '../fotos.js';
 import { botonesRapidos, activarRapidos, linkMaps } from '../rapidos.js';
 import { cargarPrecios, datalistRepuestos, precioDe } from './precios.js';
-import { tiene, esSalud } from '../rubros.js';
+import { tiene, esSalud, p as palabra } from '../rubros.js';
 import { negocio, tieneAlias, mensajeAlias, activarCopiarAlias, datosTransferencia } from '../negocio.js';
 import {
   esc, pesos, fecha, fechaHora, nombreCompleto, datosFormulario, descEquipo, linkWhatsApp,
@@ -176,14 +176,14 @@ export async function vistaTrabajoDetalle(app, id) {
 function textoComprobante(t) {
   const n = negocio();
   const l = [
-    `*${n.nombre}* — Comprobante de trabajo`,
-    `Cliente: ${t.cliente_nombre} ${t.cliente_apellido}`.trim(),
+    `*${n.nombre}* — Comprobante de ${palabra('trabajo')}`,
+    `${palabra('Cliente')}: ${t.cliente_nombre} ${t.cliente_apellido}`.trim(),
     `Fecha: ${fecha(t.fecha_realizado)}`,
   ];
   if (t.equipo_id) l.push(`Equipo: ${descEquipo(t)}`);
-  if (t.trabajo_realizado) l.push(`Trabajo realizado: ${t.trabajo_realizado}`);
+  if (t.trabajo_realizado) l.push(`${palabra('Trabajo')} realizado: ${t.trabajo_realizado}`);
   // Sin detalle: el cliente ve solo el total (el detalle queda en la app)
-  l.push(`*Total: ${pesos(t.total)}* (mano de obra y repuestos incluidos)`);
+  l.push(`*Total: ${pesos(t.total)}*${esSalud() ? '' : ' (mano de obra y repuestos incluidos)'}`);
   if (Number(t.pagado) > 0) l.push(`Pagado: ${pesos(t.pagado)}`);
   if (Number(t.saldo) > 0) {
     l.push(`*Saldo pendiente: ${pesos(t.saldo)}*`);

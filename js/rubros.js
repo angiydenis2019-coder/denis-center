@@ -8,6 +8,8 @@ const SALUD = {
   Clientes: 'Pacientes', clientes: 'pacientes', Cliente: 'Paciente', cliente: 'paciente',
   Trabajos: 'Tratamientos', trabajos: 'tratamientos', Trabajo: 'Tratamiento', trabajo: 'tratamiento',
   Técnicos: 'Profesionales', técnicos: 'profesionales', Técnico: 'Profesional', técnico: 'profesional',
+  'Falla que reporta el cliente': 'Motivo de consulta', Falla: 'Motivo', 'Mano de obra': 'Honorarios', 'mano de obra': 'honorarios',
+  Repuestos: 'Materiales', repuestos: 'materiales', Repuesto: 'Material', repuesto: 'material',
 };
 const SERVICIOS = {
   Trabajos: 'Servicios', trabajos: 'servicios', Trabajo: 'Servicio', trabajo: 'servicio',
@@ -82,7 +84,8 @@ export function aplicarRubro(contenedores) {
   for (const m of ['equipos', 'clima', 'garantia', 'domicilio']) document.body.classList.toggle('sin-' + m, d.sin.includes(m));
   observador?.disconnect(); observador = null;
   if (!d.palabras) return;
-  patron = new RegExp(`(?<![\\p{L}])(${Object.keys(d.palabras).join('|')})(?![\\p{L}])`, 'gu');
+  const claves = Object.keys(d.palabras).sort((a, b) => b.length - a.length);
+  patron = new RegExp(`(?<![\\p{L}])(${claves.join('|')})(?![\\p{L}])`, 'gu');
   contenedores.forEach(traducir);
   observador = new MutationObserver((cambios) => {
     for (const c of cambios) c.addedNodes.forEach((n) => {
